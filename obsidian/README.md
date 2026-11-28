@@ -1,7 +1,9 @@
 # Satellite Nebula — Obsidian theme
 
-A dark Obsidian theme generated from [`../color-palette.json`](../color-palette.json)
-(the "Satellite Nebula" palette extracted from `theme-satellite-2.19.0.vsix`).
+A dark Obsidian theme generated from the dark values in
+[`../color-palette.json`](../color-palette.json), the "Satellite Nebula" palette
+extracted from `theme-satellite-2.19.0.vsix`. It keeps the violet surfaces and borders
+the palette had before grey ones replaced them.
 
 Dark violet ground, `#AE50FE` violet as the brand accent, `#FF580C` coral kept as a
 warm counterpoint, and the palette's neon spread (cyan, teal, mint, lavender, amber,
@@ -39,7 +41,8 @@ if a change doesn't appear.
 
 ## Structure of `theme.css`
 
-1. **Raw palette** — every hex from `color-palette.json` as `--sn-*` variables.
+1. **Raw palette** — the palette's dark text, accent, state and syntax colours as
+   `--sn-*` variables, plus its earlier violet surfaces and borders.
 2. **Accent hooks** — `--accent-h/s/l` (272° 99% 65%, i.e. `#AE50FE`) plus Obsidian's
    named `--color-red/orange/yellow/green/cyan/blue/purple/pink` so features that
    derive their own shades stay on-palette.
@@ -53,7 +56,6 @@ value rather than hunting selectors.
 
 ## Light mode
 
-The source palette is dark-only. In light mode this theme keeps Obsidian's default
-light base scale and only carries over the accent plus darkened heading hues, so it
-stays legible. The palette's notes mention a light counterpart ("Satellite Daybreak")
-in the original VSIX — extracting that would be the way to get a real light variant.
+This theme is dark only. In light mode it keeps Obsidian's default light base scale
+and only carries over the accent plus darkened heading hues, so it stays legible. The
+palette's `light` values would be the way to get a real light variant.

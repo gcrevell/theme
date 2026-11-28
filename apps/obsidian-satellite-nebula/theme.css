@@ -4,8 +4,10 @@
    Dark violet ground, violet primary accent, warm coral counterpoint, and a
    spread of saturated neon secondaries used for headings, tags and syntax.
 
-   Palette source: color-palette.json ("Satellite Nebula" variant, extracted
-   from theme-satellite-2.19.0.vsix). Colors are named by role, not by widget.
+   Palette source: color-palette.json's dark values ("Satellite Nebula" variant,
+   extracted from theme-satellite-2.19.0.vsix), with the violet surfaces and
+   borders it had before they were replaced with grey. Colors are named by role,
+   not by widget.
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
@@ -260,7 +262,7 @@ body {
   --pdf-thumbnail-shadow: none;
 }
 
-/* Light mode: the source palette is dark-only, so keep Obsidian's own light
+/* Light mode: this theme is dark only, so keep Obsidian's own light
    base scale and only carry over the brand accent + named hues. */
 .theme-light {
   --text-accent: var(--sn-accent-deep);
