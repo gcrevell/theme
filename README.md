@@ -93,11 +93,14 @@ The example pages follow these rules. Keep them in anything built on the palette
   own shadows on sheets, menus and the tab bar.
 - **The primary button rests on `--accent-primary-deep` and brightens to
   `--accent-primary-hover` on hover**, the reverse of the usual darken-on-hover. The secondary
-  button is a purple outline and text on no fill, and takes a 12% purple tint on
+  button is a purple outline and text on no fill, and takes a 10% purple tint on
   hover. The danger and danger-secondary buttons are the same in the error red. In dark
   mode, a disabled button turns flat grey.
 - **Pills, tags, chips, alerts and icon tiles are tints:** their colour at 15% opacity,
-  under text in the full colour. The iOS page's small icon tiles and avatar use 18%.
+  under text in the full colour. Avatars and the iOS page's small icon tiles use 18%.
+  Purple text is the exception: wherever it sits on a purple tint, such as a pill or
+  the active nav item, the tint is 10%, because a heavier one costs dark mode's
+  `#AE50FE` too much contrast.
 - **Touch comes first.** Controls are at least 44px tall, text fields use 16px text so
   iOS doesn't zoom into them, and hover styles sit inside `@media (hover: hover)` so
   they don't stick after a tap.

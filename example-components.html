@@ -148,7 +148,7 @@ body {
 .button--primary { background: var(--accent-primary-deep); color: var(--text-on-accent); }
 @media (hover: hover) { .button--primary:hover:not(:disabled) { background: var(--accent-primary-hover); } }
 .button--secondary { background: transparent; color: var(--accent-primary); border-color: var(--accent-primary); }
-@media (hover: hover) { .button--secondary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent-primary) 12%, transparent); } }
+@media (hover: hover) { .button--secondary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent-primary) 10%, transparent); } }
 .button--danger {
   background: light-dark(var(--state-error), color-mix(in srgb, var(--state-error) 65%, var(--surface-page)));
   color: var(--text-on-accent);
@@ -159,7 +159,7 @@ body {
   }
 }
 .button--danger-secondary { background: transparent; color: var(--state-error); border-color: var(--state-error); }
-@media (hover: hover) { .button--danger-secondary:hover:not(:disabled) { background: color-mix(in srgb, var(--state-error) 12%, transparent); } }
+@media (hover: hover) { .button--danger-secondary:hover:not(:disabled) { background: color-mix(in srgb, var(--state-error) 10%, transparent); } }
 .button--block { width: 100%; }
 :root[data-theme="dark"] .button:disabled { opacity: 1; border-color: var(--border-default); color: var(--text-muted); }
 :root[data-theme="dark"] :is(.button--primary, .button--danger):disabled { background: var(--surface-raised); }
@@ -321,7 +321,7 @@ body {
   .toc-heading { font-size: 12px; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
   .toc-list { list-style: none; margin: 0; padding: 0; }
   .toc a { color: var(--text-secondary); font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; }
-  .toc a[aria-current] { color: var(--accent-primary); background: color-mix(in srgb, var(--accent-primary) 12%, transparent); }
+  .toc a[aria-current] { color: var(--accent-primary); background: color-mix(in srgb, var(--accent-primary) 10%, transparent); }
 
   @media (width < 1024px) {
     .toc {
@@ -391,7 +391,7 @@ body {
   .option-demo:has(> .preview) > * { margin-top: 0; }
   .option-demo > .preview { flex: 1; }
 
-  .tone-accent { --tone: var(--accent-primary); }
+  .tone-accent { --tone: var(--accent-primary); --tone-tint: 10%; }
   .tone-orange { --tone: var(--accent-secondary); }
   .tone-error, .tone-alert { --tone: var(--state-error); }
   .tone-warning { --tone: var(--state-warning); }
@@ -414,7 +414,7 @@ body {
     gap: 6px;
     padding: 1px 10px;
     border-radius: 999px;
-    background: var(--pill-bg, color-mix(in srgb, var(--tone) 15%, transparent));
+    background: var(--pill-bg, color-mix(in srgb, var(--tone) var(--tone-tint, 15%), transparent));
     color: var(--pill-fg, var(--tone));
     font-size: 13px;
     font-weight: 600;
@@ -436,7 +436,7 @@ body {
     font-weight: 700;
     line-height: 1;
   }
-  .count--tint { background: color-mix(in srgb, var(--accent-primary) 15%, transparent); color: var(--accent-primary); }
+  .count--tint { background: color-mix(in srgb, var(--accent-primary) 10%, transparent); color: var(--accent-primary); }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--tone); flex: none; }
   .icon-tile { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 12px; background: color-mix(in srgb, var(--tone) 15%, transparent); color: var(--tone); }
   .icon-tile .icon { width: 22px; height: 22px; }
@@ -940,7 +940,7 @@ body {
   .demo-label { margin-bottom: 10px; font-size: 13px; font-weight: 600; color: var(--text-secondary); }
   .chip-swatch { display: grid; gap: 4px; justify-items: start; }
 
-  .nav-sample { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: var(--radius-control); background: color-mix(in srgb, var(--accent-primary) 12%, transparent); color: var(--accent-primary); font-weight: 600; }
+  .nav-sample { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: var(--radius-control); background: color-mix(in srgb, var(--accent-primary) 10%, transparent); color: var(--accent-primary); font-weight: 600; }
 
   .avatar {
     --size: 36px;
@@ -951,7 +951,7 @@ body {
     height: var(--size);
     flex: none;
     border-radius: 50%;
-    background: color-mix(in srgb, var(--tone) 18%, var(--surface-panel));
+    background: color-mix(in srgb, var(--tone) var(--tone-tint, 18%), var(--surface-panel));
     color: var(--tone);
     font-size: calc(var(--size) * 0.36);
     font-weight: 700;

@@ -90,7 +90,7 @@ body {
 .button--primary { background: var(--accent-primary-deep); color: var(--text-on-accent); }
 @media (hover: hover) { .button--primary:hover:not(:disabled) { background: var(--accent-primary-hover); } }
 .button--secondary { background: transparent; color: var(--accent-primary); border-color: var(--accent-primary); }
-@media (hover: hover) { .button--secondary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent-primary) 12%, transparent); } }
+@media (hover: hover) { .button--secondary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent-primary) 10%, transparent); } }
 .button--danger {
   background: light-dark(var(--state-error), color-mix(in srgb, var(--state-error) 65%, var(--surface-page)));
   color: var(--text-on-accent);
@@ -101,7 +101,7 @@ body {
   }
 }
 .button--danger-secondary { background: transparent; color: var(--state-error); border-color: var(--state-error); }
-@media (hover: hover) { .button--danger-secondary:hover:not(:disabled) { background: color-mix(in srgb, var(--state-error) 12%, transparent); } }
+@media (hover: hover) { .button--danger-secondary:hover:not(:disabled) { background: color-mix(in srgb, var(--state-error) 10%, transparent); } }
 .button--block { width: 100%; }
 :root[data-theme="dark"] .button:disabled { opacity: 1; border-color: var(--border-default); color: var(--text-muted); }
 :root[data-theme="dark"] :is(.button--primary, .button--danger):disabled { background: var(--surface-raised); }
