@@ -34,6 +34,11 @@ try { const theme = localStorage.getItem('theme'); if (theme === 'light' || them
   --state-info:    light-dark(#2A5FC4, #86B1FF);
   --state-success: light-dark(#1B7A36, #00DD8B);
 
+  --state-error-alt:   light-dark(#E65358, #FF6A6C);
+  --state-warning-alt: light-dark(#AA7F01, #FABD00);
+  --state-info-alt:    light-dark(#5D83DF, #78A1FF);
+  --state-success-alt: light-dark(#039960, #00CE82);
+
   --syn-cyan:       light-dark(#00709C, #00DDF4);
   --syn-teal:       light-dark(#00756D, #06BBA1);
   --syn-lime:       light-dark(#4F7300, #C3FF90);
@@ -43,6 +48,10 @@ try { const theme = localStorage.getItem('theme'); if (theme === 'light' || them
   --syn-lavender:   light-dark(#7B3FCC, #C896FF);
   --syn-periwinkle: light-dark(#4A55D0, #9AAFFF);
   --syn-steel:      light-dark(#3D6A80, #91BFD1);
+  --syn-mint:       light-dark(#00643D, #76FFB7);
+  --syn-gold:       light-dark(#8A5F01, #FFC700);
+  --syn-salmon:     light-dark(#A25033, #FF885D);
+  --syn-jade:       light-dark(#017754, #25FEA3);
 
   --scrim: light-dark(rgb(26 24 36 / 0.32), rgb(0 0 0 / 0.56));
 
@@ -407,6 +416,10 @@ body {
   .tone-lavender { --tone: var(--syn-lavender); }
   .tone-periwinkle { --tone: var(--syn-periwinkle); }
   .tone-steel { --tone: var(--syn-steel); }
+  .tone-mint { --tone: var(--syn-mint); }
+  .tone-gold { --tone: var(--syn-gold); }
+  .tone-salmon { --tone: var(--syn-salmon); }
+  .tone-jade { --tone: var(--syn-jade); }
 
   .pill, .chip {
     display: inline-flex;
@@ -1586,8 +1599,12 @@ body {
           <div class="demo-row">
             <span class="chip tone-cyan">cyan</span>
             <span class="chip tone-teal">teal</span>
+            <span class="chip tone-jade">jade</span>
+            <span class="chip tone-mint">mint</span>
             <span class="chip tone-lime">lime</span>
             <span class="chip tone-amber">amber</span>
+            <span class="chip tone-gold">gold</span>
+            <span class="chip tone-salmon">salmon</span>
             <span class="chip tone-rose">rose</span>
             <span class="chip tone-magenta">magenta</span>
             <span class="chip tone-lavender">lavender</span>

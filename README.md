@@ -68,8 +68,7 @@ and they're grouped by role:
 - **`overlay`**: `scrim`, which dims the page behind a dialog or sheet.
 
 Each colour's `use` says what it's for, and the `usageNotes` at the end of the file
-explain how the groups work together. A few colours the example pages don't use, such
-as the `Alt` fills and `syntax.mint`, have only a dark value so far.
+explain how the groups work together.
 
 For a web page, start from [`kit/tokens.css`](kit/tokens.css). It holds the same
 colours as CSS custom properties, each a `light-dark()` pair named after the palette:
