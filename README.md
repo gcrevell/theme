@@ -38,49 +38,48 @@ editor widget. The example pages show it on the web and on iPhone.
 
 | Path | What it is |
 | --- | --- |
-| [`color-palette.json`](color-palette.json) | The palette, and the source of truth for its colours |
+| [`kit/`](kit) | The design language's colours ([`tokens.css`](kit/tokens.css)), component styles and theme picker, which the example pages share |
 | [`example-dashboard.html`](example-dashboard.html), [`example-landing.html`](example-landing.html) | A sample dashboard and landing page |
 | [`example-ios.html`](example-ios.html) | A sample iPhone app, drawn as four screens with native iOS controls |
 | [`example-components.html`](example-components.html) | Every control the web pages use, each with a live demo and the props its component takes |
-| [`kit/`](kit) | The tokens, component styles and theme picker the example pages share |
-| [`obsidian/`](obsidian/README.md) | An Obsidian theme generated from the palette, with its own README |
+| [`color-palette.json`](color-palette.json) | The original dark palette, with its violet surfaces, and the source of the accent, state and neon colours |
+| [`obsidian/`](obsidian/README.md) | An Obsidian theme generated from the palette, still on its violet surfaces, with its own README |
 
 Each example page is a single self-contained file, with its own copy of the kit.
 
-## Using the palette
+## Using the colours
 
-The palette isn't a package or a stylesheet. Take the colours from
-[`color-palette.json`](color-palette.json), where they're grouped by role:
+The colours aren't a package or a stylesheet, so copy them into your project.
+[`kit/tokens.css`](kit/tokens.css) is the block to start from. It defines each colour
+as a CSS custom property holding a `light-dark()` pair, the way
+[Pupload](https://github.com/gcrevell/pupload-server)'s web pages do:
 
-- **`surface`** and **`border`**: the violet background ramp and borders the theme
-  started with. The grey surfaces and borders in [`kit/tokens.css`](kit/tokens.css)
-  replace them in the design language.
-- **`text`**: `primary`, `secondary` and `muted`, plus `onAccent` for text on an
-  accent fill.
-- **`accent`**: `primary` is the brand colour, `primaryDeep` its filled variant, and
-  `secondary` the warm counterpoint.
-- **`state`**: `error`, `warning`, `info` and `success`, each with an `Alt` fill
-  variant.
-- **`syntax`**: named neon hues for code, and for tags, chips and chart series that
-  need many distinct colours.
+- **Surfaces:** `--surface-page` for the page, `--surface-panel` for cards and panels,
+  `--surface-raised` a step above them, and `--surface-sunken` for text fields. All
+  four are neutral grey.
+- **Borders:** `--border-default` for edges and dividers, and `--border-muted` where
+  a border needs more contrast, such as around a text field.
+- **Text:** `--text-primary`, `--text-secondary` and `--text-muted`, plus
+  `--text-on-accent` for text on an accent fill.
+- **Accent:** `--accent-primary` is the brand colour, `--accent-primary-deep` its
+  filled variant, and `--accent-secondary` the warm counterpoint.
+- **State:** `--state-error`, `--state-warning`, `--state-info` and `--state-success`.
+- **Neon:** the `--syn-*` hues, for tags, chips and chart series that need many
+  distinct colours.
 
-Each colour's `use` says what it's for, and the `usageNotes` at the end of the file
-explain how the groups work together.
+The dark values of the text, accent, state and neon colours come from
+[`color-palette.json`](color-palette.json), where each colour's `use` says what it's
+for. The surfaces, the borders and every light value are the kit's own. In light mode,
+`--accent-primary` is the palette's `primaryDeep`.
 
-The palette is dark only. The design language replaces its violet surfaces with
-neutral grey ones and adds a light mode, the way [Pupload](https://github.com/gcrevell/pupload-server)'s
-web pages do. [`kit/tokens.css`](kit/tokens.css) defines its colours as CSS custom
-properties, each a `light-dark()` pair, and is a good block to start from:
-
-- The dark values of the text, accent, state and neon (`--syn-*`) colours are the
-  palette's.
-- The surfaces (`--surface-page`, `--surface-panel`, `--surface-raised` and
-  `--surface-sunken`), the borders and every light value are the kit's own, and aren't
-  in the palette. In light mode, `--accent-primary` is the palette's `primaryDeep`.
+The palette's `surface` and `border` colours are the violet ground the theme started
+with, and its `usageNotes` still describe it. The Obsidian theme still uses them, but
+new designs use the kit's grey surfaces instead.
 
 ## Design rules
 
-The example pages follow these rules. Keep them in anything built on the palette.
+The example pages follow these rules. Keep them in anything built on the design
+language.
 
 - **Light and dark.** Pages follow the system's setting, and the theme picker at the
   top right overrides it. The choice is saved in `localStorage` as `theme`, so it
@@ -89,8 +88,8 @@ The example pages follow these rules. Keep them in anything built on the palette
   `--surface-page`, and cards and panels on `--surface-panel`, edged with a 1px
   `--border-default`. Nothing has a shadow, except on the iOS page, which keeps iOS's
   own shadows on sheets, menus and the tab bar.
-- **The primary button rests on `accent.primaryDeep` and brightens to
-  `accent.primary` on hover**, the reverse of the usual darken-on-hover. The secondary
+- **The primary button rests on `--accent-primary-deep` and brightens to
+  `--accent-primary-hover` on hover**, the reverse of the usual darken-on-hover. The secondary
   button is a purple outline and text on no fill, and takes a 12% purple tint on
   hover. The danger and danger-secondary buttons are the same in the error red. In dark
   mode, a disabled button turns flat grey.
@@ -109,10 +108,11 @@ The example pages follow these rules. Keep them in anything built on the palette
 
 ## Checking a change
 
-The colours are copied, not imported. A colour change goes into `color-palette.json`
-if the colour is one of the palette's, [`kit/tokens.css`](kit/tokens.css), and
-`obsidian/theme.css` ([its README](obsidian/README.md#structure-of-themecss) says
-where). Projects built on the palette keep their own copies too.
+The colours are copied, not imported. A colour change goes into
+[`kit/tokens.css`](kit/tokens.css). If it changes one of the palette's colours, it also
+goes into `color-palette.json` and `obsidian/theme.css`
+([its README](obsidian/README.md#structure-of-themecss) says where). Projects built on
+the colours keep their own copies too.
 
 Each example page carries a copy of the kit in its `<style data-kit>` and
 `<script data-kit>` blocks. After changing anything in `kit/`, copy it into the pages.
