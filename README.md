@@ -77,8 +77,8 @@ colours as CSS custom properties, each a `light-dark()` pair named after the pal
 
 The surfaces were once a dark violet ramp, from the VS Code theme the palette started
 as. Grey surfaces replaced it, the way [Pupload](https://github.com/gcrevell/pupload-server)'s
-web pages look, along with a light mode. The Obsidian and Xcode themes in this repo
-still use the violet ramp.
+web pages look, along with a light mode. The Obsidian theme and the Xcode theme in
+[`apps/`](apps) still use the violet ramp.
 
 ## Design rules
 
