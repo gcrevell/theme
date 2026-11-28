@@ -1,11 +1,10 @@
 # Satellite Nebula
 
-A dark colour palette: a violet ground, a purple primary accent, a warm orange
-counterpoint and a spread of neon secondaries. It started as the "Satellite Nebula"
-variant of a VS Code theme, and every colour is named for its role rather than for an
-editor widget, so the same look carries over to web pages, dashboards and apps. The
-example pages put its accents on neutral grey surfaces, on the web and on iPhone, in
-light and dark.
+A design language for web pages, dashboards and apps: neutral grey surfaces in light
+and dark, a purple primary accent, a warm orange counterpoint and a spread of neon
+secondaries. Its colours started as the "Satellite Nebula" variant of a VS Code theme,
+on a dark violet ground, and every colour is named for its role rather than for an
+editor widget. The example pages show it on the web and on iPhone.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/example-dashboard-dark.png">
@@ -53,9 +52,9 @@ Each example page is a single self-contained file, with its own copy of the kit.
 The palette isn't a package or a stylesheet. Take the colours from
 [`color-palette.json`](color-palette.json), where they're grouped by role:
 
-- **`surface`**: the background ramp, from `void` (darkest) through `base`, `canvas`
-  and `raised` to `elevated`.
-- **`border`**: component borders and dividers, in `default`, `subtle` and `muted`.
+- **`surface`** and **`border`**: the violet background ramp and borders the theme
+  started with. The grey surfaces and borders in [`kit/tokens.css`](kit/tokens.css)
+  replace them in the design language.
 - **`text`**: `primary`, `secondary` and `muted`, plus `onAccent` for text on an
   accent fill.
 - **`accent`**: `primary` is the brand colour, `primaryDeep` its filled variant, and
@@ -68,9 +67,9 @@ The palette isn't a package or a stylesheet. Take the colours from
 Each colour's `use` says what it's for, and the `usageNotes` at the end of the file
 explain how the groups work together.
 
-The palette is dark only, on violet surfaces. The example pages pair it with neutral
-grey surfaces and a light mode, the way [Pupload](https://github.com/gcrevell/pupload-server)'s
-web pages do. [`kit/tokens.css`](kit/tokens.css) defines their colours as CSS custom
+The palette is dark only. The design language replaces its violet surfaces with
+neutral grey ones and adds a light mode, the way [Pupload](https://github.com/gcrevell/pupload-server)'s
+web pages do. [`kit/tokens.css`](kit/tokens.css) defines its colours as CSS custom
 properties, each a `light-dark()` pair, and is a good block to start from:
 
 - The dark values of the text, accent, state and neon (`--syn-*`) colours are the
