@@ -1,0 +1,2405 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Components · Orbit</title>
+<script data-kit="theme-init.js">
+try { const theme = localStorage.getItem('theme'); if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme } catch {}
+</script>
+<style data-kit="tokens.css">
+:root {
+  color-scheme: light dark;
+
+  --surface-page:   light-dark(#F2F2F4, #1C1C1F);
+  --surface-panel:  light-dark(#FFFFFF, #252529);
+  --surface-raised: light-dark(#E9E9ED, #2E2E33);
+  --surface-sunken: light-dark(#F7F7F9, #1C1C1F);
+
+  --border-default: light-dark(#D9D8DF, #3A3A41);
+  --border-muted:   light-dark(#A9A7B6, #5E5E68);
+
+  --text-primary:   light-dark(#1A1824, #EEEDF9);
+  --text-secondary: light-dark(#4A4759, #BAB8CC);
+  --text-muted:     light-dark(#6B6880, #8E87B0);
+  --text-on-accent: #EEEDF9;
+
+  --accent-primary:       light-dark(#7209B7, #AE50FE);
+  --accent-primary-deep:  #7209B7;
+  --accent-primary-hover: #AE50FE;
+  --accent-secondary:     light-dark(#B53C07, #FF580C);
+
+  --state-error:   light-dark(#C62839, #FF525A);
+  --state-warning: light-dark(#8F4F00, #FCB100);
+  --state-info:    light-dark(#2A5FC4, #86B1FF);
+  --state-success: light-dark(#1B7A36, #00DD8B);
+
+  --state-error-alt:   light-dark(#E65358, #FF6A6C);
+  --state-warning-alt: light-dark(#AA7F01, #FABD00);
+  --state-info-alt:    light-dark(#5D83DF, #78A1FF);
+  --state-success-alt: light-dark(#039960, #00CE82);
+
+  --syn-cyan:       light-dark(#00709C, #00DDF4);
+  --syn-teal:       light-dark(#00756D, #06BBA1);
+  --syn-lime:       light-dark(#4F7300, #C3FF90);
+  --syn-amber:      light-dark(#776800, #FFCB36);
+  --syn-rose:       light-dark(#B22F6F, #EC6B85);
+  --syn-magenta:    light-dark(#A0259A, #FF59E4);
+  --syn-lavender:   light-dark(#7B3FCC, #C896FF);
+  --syn-periwinkle: light-dark(#4A55D0, #9AAFFF);
+  --syn-steel:      light-dark(#3D6A80, #91BFD1);
+  --syn-mint:       light-dark(#00643D, #76FFB7);
+  --syn-gold:       light-dark(#8A5F01, #FFC700);
+  --syn-salmon:     light-dark(#A25033, #FF885D);
+  --syn-jade:       light-dark(#017754, #25FEA3);
+
+  --scrim: light-dark(rgb(26 24 36 / 0.32), rgb(0 0 0 / 0.56));
+
+  --radius-control: 8px;
+  --radius-panel: 14px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+</style>
+<style data-kit="components.css">
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--surface-page);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wordmark-gap, 10px);
+  font-weight: 700;
+  font-size: var(--wordmark-font-size, 18px);
+  letter-spacing: 0.01em;
+  color: var(--text-primary);
+}
+.wordmark-tile {
+  --tint: color-mix(in srgb, var(--accent-primary) 18%, transparent);
+  display: grid;
+  width: var(--wordmark-tile-size, 32px);
+  height: var(--wordmark-tile-size, 32px);
+  border-radius: var(--wordmark-tile-radius, 9px);
+  background: linear-gradient(light-dark(var(--tint), #24192F), light-dark(var(--tint), #1C1127));
+  color: var(--accent-primary);
+}
+.wordmark-tile svg { width: 100%; height: 100%; }
+
+.stack { display: flex; flex-direction: column; gap: var(--stack-gap, 18px); }
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-muted);
+  border-radius: var(--radius-control);
+  background: var(--input-background, var(--surface-sunken));
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 16px;
+}
+@media (hover: hover) { .input:hover { border-color: var(--text-muted); } }
+.input:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: -1px;
+  border-color: var(--accent-primary);
+}
+.input:disabled { opacity: 0.6; }
+.input[aria-invalid="true"] { border-color: var(--state-error); }
+.input.input--success { border-color: var(--accent-primary); }
+.input:-webkit-autofill,
+.input:-webkit-autofill:hover,
+.input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--text-primary);
+  -webkit-box-shadow: 0 0 0 100px var(--input-background, var(--surface-sunken)) inset;
+  caret-color: var(--text-primary);
+}
+
+.button {
+  -webkit-tap-highlight-color: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 20px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.button:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+.button:disabled { cursor: default; opacity: 0.7; }
+.button--primary { background: var(--accent-primary-deep); color: var(--text-on-accent); }
+@media (hover: hover) { .button--primary:hover:not(:disabled) { background: var(--accent-primary-hover); } }
+.button--secondary { background: transparent; color: var(--accent-primary); border-color: var(--accent-primary); }
+@media (hover: hover) { .button--secondary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent-primary) 10%, transparent); } }
+.button--danger {
+  background: light-dark(var(--state-error), color-mix(in srgb, var(--state-error) 65%, var(--surface-page)));
+  color: var(--text-on-accent);
+}
+@media (hover: hover) {
+  .button--danger:hover:not(:disabled) {
+    background: light-dark(color-mix(in srgb, var(--state-error) 85%, var(--surface-panel)), color-mix(in srgb, var(--state-error) 85%, var(--surface-page)));
+  }
+}
+.button--danger-secondary { background: transparent; color: var(--state-error); border-color: var(--state-error); }
+@media (hover: hover) { .button--danger-secondary:hover:not(:disabled) { background: color-mix(in srgb, var(--state-error) 10%, transparent); } }
+.button--block { width: 100%; }
+:root[data-theme="dark"] .button:disabled { opacity: 1; border-color: var(--border-default); color: var(--text-muted); }
+:root[data-theme="dark"] :is(.button--primary, .button--danger):disabled { background: var(--surface-raised); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .button:disabled { opacity: 1; border-color: var(--border-default); color: var(--text-muted); }
+  :root:not([data-theme="light"]) :is(.button--primary, .button--danger):disabled { background: var(--surface-raised); }
+}
+
+.alert {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  font-size: 14px;
+}
+.alert[hidden] { display: none; }
+.alert--error {
+  background: color-mix(in srgb, var(--state-error) 15%, transparent);
+  color: var(--state-error);
+}
+.alert--warning { background: color-mix(in srgb, var(--state-warning) 15%, transparent); color: var(--state-warning); }
+.alert--info { background: color-mix(in srgb, var(--state-info) 15%, transparent); color: var(--state-info); }
+.alert--success { background: color-mix(in srgb, var(--state-success) 15%, transparent); color: var(--state-success); }
+.alert:not([hidden]):has(> .alert-icon) { display: flex; align-items: flex-start; gap: 10px; padding: 12px; }
+.alert-icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  margin-top: 1px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.alert > .alert-body { display: grid; gap: 2px; min-width: 0; }
+.alert-body > .alert-title { font-weight: 700; }
+</style>
+<style data-kit="theme-picker.css">
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.theme-picker { position: relative; display: inline-flex; }
+.theme-picker-trigger { position: relative; z-index: 1; transition: background-color 160ms, border-color 160ms, color 160ms; }
+.theme-picker-trigger,
+.theme-picker-option {
+  -webkit-tap-highlight-color: transparent;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--border-default);
+  border-radius: 22px;
+  background: var(--surface-panel);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.theme-picker[data-open] .theme-picker-trigger { background: var(--surface-raised); color: var(--text-primary); }
+.theme-picker-trigger:focus-visible,
+.theme-picker-option:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+.theme-picker-icons { display: grid; }
+.theme-picker-icons svg {
+  grid-area: 1 / 1;
+  width: 20px;
+  height: 20px;
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.5);
+  transition: opacity 180ms, transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+:root:not([data-theme]) .theme-picker-icons [data-icon="auto"],
+:root[data-theme="light"] .theme-picker-icons [data-icon="light"],
+:root[data-theme="dark"] .theme-picker-icons [data-icon="dark"],
+.theme-picker[data-open] .theme-picker-icons [data-icon="close"] { opacity: 1; transform: none; }
+.theme-picker[data-open] .theme-picker-icons svg:not([data-icon="close"]) { opacity: 0; transform: rotate(90deg) scale(0.5); }
+
+.theme-picker-options { position: absolute; inset: 0; visibility: hidden; transition: visibility 0s 220ms; }
+.theme-picker[data-open] .theme-picker-options { visibility: visible; transition: visibility 0s; }
+.theme-picker-option {
+  --angle: 180deg;
+  --open-delay: 0ms;
+  --close-delay: 60ms;
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: rotate(var(--angle)) translateX(0) rotate(calc(-1 * var(--angle))) scale(0.4);
+  transition: transform 160ms cubic-bezier(0.4, 0, 1, 1) var(--close-delay), opacity 120ms var(--close-delay);
+}
+.theme-picker-option:nth-child(2) { --angle: 135deg; --open-delay: 40ms; --close-delay: 30ms; }
+.theme-picker-option:nth-child(3) { --angle: 90deg; --open-delay: 80ms; --close-delay: 0ms; }
+.theme-picker[data-open] .theme-picker-option {
+  opacity: 1;
+  transform: rotate(var(--angle)) translateX(76px) rotate(calc(-1 * var(--angle))) scale(1);
+  transition: transform 320ms cubic-bezier(0.34, 1.4, 0.64, 1) var(--open-delay), opacity 120ms var(--open-delay);
+}
+.theme-picker-option svg { width: 18px; height: 18px; }
+@media (hover: hover) {
+  .theme-picker-trigger:hover,
+  .theme-picker-option:hover { color: var(--text-primary); border-color: var(--border-muted); }
+}
+.theme-picker-option[aria-pressed="true"] {
+  border-color: var(--accent-primary);
+  background: color-mix(in srgb, var(--accent-primary) 18%, var(--surface-panel));
+  color: var(--accent-primary);
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-picker * { transition-duration: 0s !important; transition-delay: 0s !important; }
+}
+</style>
+<style>
+  :root { --gutter: max(16px, env(safe-area-inset-left), env(safe-area-inset-right)); }
+  @media (width >= 600px) { :root { --gutter: 24px; } }
+  @media (width >= 1024px) { :root { --gutter: 32px; } }
+
+  [hidden] { display: none !important; }
+  html { scroll-padding-top: 16px; }
+  html:has(dialog[open]) { overflow: hidden; }
+  body { padding-bottom: max(64px, env(safe-area-inset-bottom)); }
+  h1, h2, h3, p { margin: 0; }
+  button { font: inherit; }
+  :where(a, button, [tabindex], summary):focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+  a { color: var(--accent-primary); }
+
+  .sprite { position: absolute; width: 0; height: 0; }
+  .icon { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .mono, code { font-family: var(--font-mono); font-size: 13px; }
+  code { white-space: nowrap; }
+  .muted { color: var(--text-muted); }
+
+  .wrap { max-width: 1240px; margin-inline: auto; padding-inline: var(--gutter); }
+
+  .site-header {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-top: max(16px, env(safe-area-inset-top));
+    padding-bottom: 16px;
+  }
+  .site-header .wordmark { min-height: 44px; text-decoration: none; }
+
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "intro" "toc" "main"; }
+  .intro { grid-area: intro; padding-block: 24px 20px; }
+  .toc { grid-area: toc; }
+  main { grid-area: main; min-width: 0; }
+
+  .intro h1 { font-size: 28px; line-height: 1.2; letter-spacing: -0.01em; font-weight: 700; }
+  .intro p { margin-top: 10px; max-width: 66ch; color: var(--text-secondary); font-size: 16px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 16px; font-size: 14px; color: var(--text-secondary); }
+  .legend span:not(.pill) { display: inline-flex; align-items: center; gap: 8px; }
+
+  .toc-heading { font-size: 12px; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+  .toc-list { list-style: none; margin: 0; padding: 0; }
+  .toc a { color: var(--text-secondary); font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+  .toc a[aria-current] { color: var(--accent-primary); background: color-mix(in srgb, var(--accent-primary) 10%, transparent); }
+
+  @media (width < 1024px) {
+    .toc {
+      display: flex;
+      gap: 16px;
+      margin-inline: calc(-1 * var(--gutter));
+      padding: 4px var(--gutter) 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .toc::-webkit-scrollbar { display: none; }
+    .toc-group, .toc-list { display: flex; align-items: center; gap: 8px; flex: none; }
+    .toc a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 16px;
+      border: 1px solid var(--border-default);
+      border-radius: 22px;
+      background: var(--surface-panel);
+    }
+    .toc a[aria-current] { border-color: transparent; }
+  }
+
+  @media (width >= 1024px) {
+    .layout { grid-template-columns: 196px minmax(0, 1fr); grid-template-areas: "toc intro" "toc main"; column-gap: 48px; }
+    .intro { padding-top: 32px; }
+    .intro h1 { font-size: 32px; }
+    .toc {
+      position: sticky;
+      top: 16px;
+      align-self: start;
+      max-height: calc(100dvh - 32px);
+      overflow-y: auto;
+      margin: 28px -4px 0;
+      padding: 4px;
+      scrollbar-width: thin;
+    }
+    .toc-group + .toc-group { margin-top: 20px; }
+    .toc-heading { padding: 0 10px 6px; }
+    .toc a { display: flex; align-items: center; min-height: 34px; padding: 0 10px; border-radius: var(--radius-control); }
+  }
+  @media (width >= 1024px) and (pointer: coarse) { .toc a { min-height: 44px; } }
+  @media (hover: hover) { .toc a:not([aria-current]):hover { color: var(--text-primary); background: var(--surface-raised); } }
+
+  .section { padding-top: 48px; scroll-margin-top: 0; }
+  .section:first-child { padding-top: 24px; }
+  .section-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+  .section-head h2 { font-size: 20px; line-height: 1.3; font-weight: 700; }
+  .section-lede { margin: 6px 0 16px; max-width: 70ch; color: var(--text-secondary); }
+  .sub-head { margin: 24px 0 12px; font-size: 15px; font-weight: 700; }
+
+  .panel { padding: 20px; border: 1px solid var(--border-default); border-radius: var(--radius-panel); background: var(--surface-panel); }
+  @media (width >= 600px) { .panel { padding: 24px; } }
+
+  .options { display: grid; gap: 16px; }
+  @media (width >= 680px) { .options { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (width >= 1024px) { .options--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .option { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--border-default); border-radius: var(--radius-panel); background: var(--surface-panel); }
+  .option-head { padding: 14px 20px 13px; border-bottom: 1px solid var(--border-default); }
+  .option-head h3 { font-size: 14px; font-weight: 700; }
+  .option-head p { margin-top: 2px; font-size: 14px; color: var(--text-secondary); }
+  .option-head code { white-space: normal; overflow-wrap: anywhere; }
+  .option-demo { flex: 1; padding: 20px; }
+  .option-demo > * + * { margin-top: 12px; }
+  .option-demo:has(> .preview) { display: flex; flex-direction: column; gap: 12px; }
+  .option-demo:has(> .preview) > * { margin-top: 0; }
+  .option-demo > .preview { flex: 1; }
+
+  .tone-accent { --tone: var(--accent-primary); --tone-tint: 10%; }
+  .tone-orange { --tone: var(--accent-secondary); }
+  .tone-error, .tone-alert { --tone: var(--state-error); }
+  .tone-warning { --tone: var(--state-warning); }
+  .tone-info { --tone: var(--state-info); }
+  .tone-success { --tone: var(--state-success); }
+  .tone-muted { --tone: var(--text-muted); }
+  .tone-cyan { --tone: var(--syn-cyan); }
+  .tone-teal { --tone: var(--syn-teal); }
+  .tone-lime { --tone: var(--syn-lime); }
+  .tone-amber { --tone: var(--syn-amber); }
+  .tone-rose { --tone: var(--syn-rose); }
+  .tone-magenta { --tone: var(--syn-magenta); }
+  .tone-lavender { --tone: var(--syn-lavender); }
+  .tone-periwinkle { --tone: var(--syn-periwinkle); }
+  .tone-steel { --tone: var(--syn-steel); }
+  .tone-mint { --tone: var(--syn-mint); }
+  .tone-gold { --tone: var(--syn-gold); }
+  .tone-salmon { --tone: var(--syn-salmon); }
+  .tone-jade { --tone: var(--syn-jade); }
+
+  .pill, .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 1px 10px;
+    border-radius: 999px;
+    background: var(--pill-bg, color-mix(in srgb, var(--tone) var(--tone-tint, 15%), transparent));
+    color: var(--pill-fg, var(--tone));
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 20px;
+    white-space: nowrap;
+  }
+  .chip { padding: 1px 8px; border-radius: 6px; }
+  .pill--dot::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 10px;
+    background: var(--accent-primary-deep);
+    color: var(--text-on-accent);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .count--tint { background: color-mix(in srgb, var(--accent-primary) 10%, transparent); color: var(--accent-primary); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--tone); flex: none; }
+  .icon-tile { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 12px; background: color-mix(in srgb, var(--tone) 15%, transparent); color: var(--tone); }
+  .icon-tile .icon { width: 22px; height: 22px; }
+
+  .specs { display: grid; gap: 24px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); }
+  .spec { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin: 0; min-width: 0; }
+  .spec--wide { grid-column: 1 / -1; align-items: stretch; }
+  .spec--wide .button--block { max-width: 400px; }
+  .spec-row { display: flex; flex-wrap: wrap; gap: 12px; }
+  .caption { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); overflow-wrap: anywhere; }
+  .fields { display: grid; gap: 20px 24px; }
+  @media (width >= 680px) { .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .fields .caption { margin-top: -2px; }
+
+  .note-grid { display: grid; gap: 24px; align-items: center; }
+  @media (width >= 680px) { .note-grid { grid-template-columns: minmax(0, 1fr) 220px; } }
+  .note-list { margin: 0; padding-left: 18px; color: var(--text-secondary); }
+  .note-list li + li { margin-top: 6px; }
+  .note-list strong { color: var(--text-primary); }
+  .fan { width: 100%; max-width: 220px; justify-self: center; }
+  .fan .ring { fill: var(--surface-panel); stroke: var(--border-default); }
+  .fan .ring--on { fill: color-mix(in srgb, var(--accent-primary) 18%, var(--surface-panel)); stroke: var(--accent-primary); }
+  .fan .ring--trigger { fill: var(--surface-raised); }
+  .fan .path { fill: none; stroke: var(--border-muted); stroke-dasharray: 3 4; }
+  .fan text { fill: var(--text-muted); font: 600 11px var(--font-sans); }
+  .fan use { color: var(--text-secondary); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .fan .on { color: var(--accent-primary); }
+
+  .wordmarks { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 40px; }
+  .wordmark--large { --wordmark-gap: 12px; --wordmark-font-size: 24px; --wordmark-tile-size: 44px; --wordmark-tile-radius: 12px; }
+  .tiles { display: flex; align-items: flex-end; gap: 16px; }
+  .tiles .wordmark-tile:nth-child(1) { --wordmark-tile-size: 24px; --wordmark-tile-radius: 7px; }
+  .tiles .wordmark-tile:nth-child(3) { --wordmark-tile-size: 64px; --wordmark-tile-radius: 16px; }
+
+  .alerts { display: grid; gap: 12px; }
+
+  .anchor { position: relative; }
+  .select { position: relative; }
+  .select-box {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 40px 0 0;
+    border: 1px solid var(--border-muted);
+    border-radius: var(--radius-control);
+    background: var(--input-background, var(--surface-sunken));
+    cursor: pointer;
+  }
+  .select-box--multiple { padding: 5px 40px 5px 5px; }
+  @media (hover: hover) { .select-box:hover { border-color: var(--text-muted); } }
+  .select-box:has(.select-control:focus-visible), .select-box:has([aria-expanded="true"]) {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: -1px;
+    border-color: var(--accent-primary);
+  }
+  .select-box.is-disabled { opacity: 0.6; cursor: default; }
+  .select-box > .icon { position: absolute; top: 12px; right: 12px; color: var(--text-secondary); pointer-events: none; transition: rotate 160ms ease; }
+  .select-box:has([aria-expanded="true"]) > .icon { rotate: 180deg; }
+  .select-control {
+    -webkit-tap-highlight-color: transparent;
+    flex: 1;
+    min-width: 0;
+    min-height: 42px;
+    margin: 0;
+    padding: 0 0 0 12px;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: none;
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 16px;
+    text-align: left;
+    cursor: inherit;
+    outline: none;
+  }
+  input.select-control { cursor: text; }
+  .select-box--multiple .select-control { min-width: calc(3ch + var(--typed, 0) * 1ch); min-height: 32px; padding-left: 6px; }
+  .select-control::placeholder, .select-placeholder { color: var(--text-muted); opacity: 1; }
+  .select-control:disabled { cursor: default; }
+  .select-chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding-left: 10px;
+    border-radius: 6px;
+    background: var(--surface-raised);
+    color: var(--text-primary);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: default;
+  }
+  .select-chip-remove {
+    -webkit-tap-highlight-color: transparent;
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 0 6px 6px 0;
+    background: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+  .select-chip-remove::after { content: ""; position: absolute; inset: -6px -2px; }
+  .select-chip-remove .icon { width: 14px; height: 14px; stroke-width: 2.5; }
+  @media (hover: hover) { .select-chip-remove:hover { background: color-mix(in srgb, var(--text-primary) 10%, transparent); color: var(--text-primary); } }
+
+  .dropdown {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    display: grid;
+    gap: 2px;
+    max-height: min(320px, 50dvh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    margin: 0;
+    padding: 6px;
+    list-style: none;
+    border: 1px solid var(--border-default);
+    border-radius: 12px;
+    background: var(--surface-panel);
+    transform-origin: top center;
+  }
+  .dropdown:not([hidden]) { animation: dropdown-in 160ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .dropdown[data-closing] { animation: dropdown-out 120ms ease-in forwards; pointer-events: none; }
+  @keyframes dropdown-in { from { opacity: 0; transform: translateY(-4px) scale(0.97); } }
+  @keyframes dropdown-out { to { opacity: 0; transform: translateY(-4px) scale(0.97); } }
+  .listbox-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0 10px;
+    border-radius: var(--radius-control);
+    cursor: pointer;
+  }
+  .listbox-option small { color: var(--text-muted); font-family: var(--font-mono); font-size: 12px; }
+  .check-mark { margin-left: auto; color: var(--accent-primary); visibility: hidden; }
+  .listbox-option[aria-selected="true"] { font-weight: 600; }
+  .listbox-option[aria-selected="true"] .check-mark { visibility: visible; }
+  .listbox-option[data-active] { background: var(--surface-raised); }
+  @media (hover: hover) { .listbox-option:hover { background: var(--surface-raised); } }
+  .option-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--tone); }
+  .listbox-create { color: var(--accent-primary); font-weight: 600; }
+  .listbox-create .icon { width: 18px; height: 18px; }
+  .listbox-empty { padding: 10px; color: var(--text-muted); font-size: 14px; }
+  .select-value { margin-top: 2px; }
+
+  .menu { left: auto; width: 232px; max-height: none; transform-origin: top right; }
+  .menu-item {
+    -webkit-tap-highlight-color: transparent;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: none;
+    color: var(--text-primary);
+    font-size: 15px;
+    text-align: left;
+    cursor: pointer;
+  }
+  .menu-item .icon { color: var(--text-secondary); }
+  .menu-item:focus { background: var(--surface-raised); }
+  .menu-item:focus:not(:focus-visible) { outline: none; }
+  .menu-item--danger, .menu-item--danger .icon { color: var(--state-error); }
+  .menu-item--danger:focus { background: color-mix(in srgb, var(--state-error) 12%, transparent); }
+  @media (hover: hover) {
+    .menu-item:hover { background: var(--surface-raised); }
+    .menu-item--danger:hover { background: color-mix(in srgb, var(--state-error) 12%, transparent); }
+  }
+  .menu-separator { height: 1px; margin: 4px -6px; background: var(--border-default); }
+
+  .icon-button {
+    -webkit-tap-highlight-color: transparent;
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    flex: none;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+  .icon-button[aria-expanded="true"] { background: var(--surface-raised); color: var(--text-primary); }
+  .icon-button--bordered { border-color: var(--border-default); }
+  @media (hover: hover) { .icon-button:hover { background: var(--surface-raised); color: var(--text-primary); } }
+  .icon-button .count { position: absolute; top: 2px; right: 0; }
+
+
+  .sr-input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+  .checks, .radios { display: grid; margin: 0; padding: 0; border: 0; min-width: 0; }
+  .radios legend { padding: 0; margin-bottom: 4px; }
+  .check { position: relative; display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
+  .check:has(:disabled) { cursor: default; color: var(--text-muted); }
+  .state { margin-left: auto; font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); }
+  .box {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    flex: none;
+    border: 1.5px solid var(--border-muted);
+    border-radius: 6px;
+    background: var(--surface-panel);
+    color: var(--text-on-accent);
+  }
+  .box .icon { display: none; width: 14px; height: 14px; stroke-width: 3; }
+  .sr-input:checked + .box, .sr-input:indeterminate + .box { border-color: var(--accent-primary-deep); background: var(--accent-primary-deep); }
+  .sr-input:checked + .box .i-on { display: block; }
+  .sr-input:indeterminate + .box .i-on { display: none; }
+  .sr-input:indeterminate + .box .i-mixed { display: block; }
+  .sr-input:disabled + .box { opacity: 0.5; }
+  .sr-input:focus-visible + .box { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+  @media (hover: hover) { .check:hover .sr-input:enabled:not(:checked, :indeterminate) + .box { border-color: var(--accent-primary); } }
+  .box--radio { border-radius: 50%; }
+  .box--radio::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--text-on-accent); display: none; }
+  .sr-input:checked + .box--radio::after { display: block; }
+
+
+  .segmented { max-width: 380px; margin: 0; padding: 0; border: 0; min-width: 0; }
+  .segmented legend { padding: 0; margin-bottom: 8px; }
+  .segmented-track {
+    --count: 2;
+    --index: 0;
+    position: relative;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    padding: 3px;
+    border-radius: 11px;
+    background: var(--surface-raised);
+  }
+  .segmented-track:has(> label:nth-of-type(3)) { --count: 3; }
+  .segmented-track:has(> label:nth-of-type(4)) { --count: 4; }
+  .segmented-track:has(> label:nth-of-type(5)) { --count: 5; }
+  .segmented-track:has(> label:nth-of-type(2) > :checked) { --index: 1; }
+  .segmented-track:has(> label:nth-of-type(3) > :checked) { --index: 2; }
+  .segmented-track:has(> label:nth-of-type(4) > :checked) { --index: 3; }
+  .segmented-track:has(> label:nth-of-type(5) > :checked) { --index: 4; }
+  .segmented-thumb {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    left: 3px;
+    width: calc((100% - 6px) / var(--count));
+    border-radius: var(--radius-control);
+    background: var(--accent-primary-deep);
+    translate: calc(var(--index) * 100%) 0;
+    transition: translate 240ms cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+  .segmented-track:not(:has(:checked)) .segmented-thumb { opacity: 0; }
+  .segmented label { position: relative; display: flex; cursor: pointer; }
+  .segmented label > span {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    min-height: 38px;
+    padding: 0 12px;
+    border-radius: var(--radius-control);
+    color: var(--text-secondary);
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: color 240ms ease;
+  }
+  .segmented .sr-input:checked + span { color: var(--text-on-accent); }
+  .segmented .sr-input:focus-visible + span { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+  @media (hover: hover) { .segmented label:hover .sr-input:not(:checked) + span { color: var(--text-primary); } }
+
+  .switch-list { display: grid; }
+  .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; cursor: pointer; }
+  .switch-row + .switch-row { border-top: 1px solid var(--border-default); }
+  .switch-row:has(:disabled) { cursor: default; color: var(--text-muted); }
+  .switch {
+    --w: 51px;
+    --h: 31px;
+    position: relative;
+    flex: none;
+    width: var(--w);
+    height: var(--h);
+    border-radius: 999px;
+    background: var(--border-muted);
+    transition: background-color 220ms ease;
+  }
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: calc(var(--h) - 4px);
+    height: calc(var(--h) - 4px);
+    border-radius: 50%;
+    background: light-dark(var(--surface-panel), var(--text-on-accent));
+    transition: translate 240ms cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+  .sr-input:checked + .switch { background: var(--accent-primary-deep); }
+  .sr-input:checked + .switch::after { translate: calc(var(--w) - var(--h)) 0; }
+  .sr-input:disabled + .switch { opacity: 0.45; }
+  .sr-input:focus-visible + .switch { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+
+  .tablist {
+    position: relative;
+    display: flex;
+    gap: 4px;
+    padding: 0 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    background: linear-gradient(var(--border-default), var(--border-default)) bottom / 100% 1px no-repeat;
+  }
+  .tablist::-webkit-scrollbar { display: none; }
+  .tablist button {
+    -webkit-tap-highlight-color: transparent;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 10px;
+    border: 0;
+    background: none;
+    color: var(--text-secondary);
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 200ms ease;
+  }
+  .tablist button[aria-selected="true"] { color: var(--text-primary); }
+  .tablist button:focus-visible { outline-offset: -2px; border-radius: 6px 6px 0 0; }
+  @media (hover: hover) { .tablist button:hover { color: var(--text-primary); } }
+  .tab-indicator {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 0;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--accent-primary);
+    pointer-events: none;
+    transition: translate 260ms cubic-bezier(0.3, 0.7, 0.2, 1), width 260ms cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+  .tabpanel { min-height: 64px; padding-top: 14px; color: var(--text-secondary); font-size: 14px; }
+  .tabpanel strong { color: var(--text-primary); }
+
+  .modal {
+    width: min(420px, calc(100% - 32px));
+    padding: 0;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-panel);
+    background: var(--surface-panel);
+    color: var(--text-primary);
+  }
+  .modal::backdrop { background: var(--scrim); }
+  .modal-body { display: grid; gap: 12px; padding: 24px; }
+  .modal-head { display: flex; align-items: center; gap: 14px; }
+  .modal-title { font-size: 18px; line-height: 1.3; font-weight: 700; }
+  .modal-content { display: grid; gap: 14px; color: var(--text-secondary); }
+  .modal-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; margin-top: 12px; }
+  .modal-actions .button { flex: 1 1 auto; }
+  @media (width >= 600px) { .modal-actions .button { flex: 0 0 auto; } }
+
+  .popover { width: 100%; max-width: 100%; max-height: 88dvh; margin: auto 0 0; border-width: 1px 0 0; border-radius: var(--radius-panel) var(--radius-panel) 0 0; }
+  .popover[open] { display: flex; animation: sheet-in 300ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .popover[open]::backdrop { animation: fade-in 300ms ease-out; }
+  .popover[data-closing] { animation: sheet-out 220ms cubic-bezier(0.4, 0, 1, 1) forwards; }
+  .popover[data-closing]::backdrop { animation: fade-out 220ms ease-in forwards; }
+  @keyframes sheet-in { from { transform: translateY(100%); } }
+  @keyframes sheet-out { to { transform: translateY(100%); } }
+  @keyframes drawer-in { from { transform: translateX(100%); } }
+  @keyframes drawer-out { to { transform: translateX(100%); } }
+  @keyframes fade-in { from { opacity: 0; } }
+  @keyframes fade-out { to { opacity: 0; } }
+  .popover-inner { display: flex; flex-direction: column; flex: 1; min-height: 0; margin: 0; }
+  .grabber { width: 36px; height: 5px; margin: 8px auto 0; border-radius: 3px; background: var(--border-muted); flex: none; }
+  .popover-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px 8px 24px; border-bottom: 1px solid var(--border-default); flex: none; }
+  .popover-body { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 24px; display: grid; align-content: start; gap: 20px; }
+  .popover-foot { display: flex; gap: 12px; padding: 16px 24px max(16px, env(safe-area-inset-bottom)); border-top: 1px solid var(--border-default); flex: none; }
+  .popover-foot .button { flex: 1; }
+  .popover-foot .button--secondary { flex: none; }
+  @media (width >= 600px) {
+    .popover { width: min(400px, 100%); height: 100dvh; max-height: 100dvh; margin: 0 0 0 auto; border-width: 0 0 0 1px; border-radius: var(--radius-panel) 0 0 var(--radius-panel); }
+    .popover[open] { animation-name: drawer-in; }
+    .popover[data-closing] { animation-name: drawer-out; }
+    .grabber { display: none; }
+    .popover-head { padding-top: 12px; }
+  }
+
+  .preview { position: relative; display: grid; place-items: center; min-height: 240px; padding: 16px 10px; border-radius: 10px; background: var(--scrim); overflow: hidden; }
+  .preview .modal-body { padding: 16px 14px; border: 1px solid var(--border-default); border-radius: 12px; background: var(--surface-panel); width: 100%; }
+  .preview .modal-title { font-size: 16px; }
+  .preview .modal-content { font-size: 14px; }
+  .preview .modal-actions { gap: 8px; }
+  .preview .modal-actions .button { flex: 1 1 auto; padding-inline: 12px; font-size: 14px; }
+  .preview .icon-tile { width: 40px; height: 40px; border-radius: 10px; }
+
+  .segmented-demos { display: grid; gap: 20px; }
+  .popover-demo { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+  .popover-demo p { margin: 0; }
+
+  .row-demo { display: flex; align-items: center; gap: 12px; padding: 10px 8px 10px 16px; border: 1px solid var(--border-default); border-radius: 12px; }
+  .row-demo-main { display: grid; flex: 1; min-width: 0; }
+  .row-demo-main strong { font-weight: 600; }
+  .row-demo-main span { color: var(--text-muted); font-size: 14px; }
+
+  .toast {
+    --toast-tone: rgb(255 255 255 / 0.16);
+    color-scheme: dark;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 100%;
+    min-height: 48px;
+    padding: 2px 4px 2px 18px;
+    border: 1px solid var(--toast-tone);
+    border-radius: 24px;
+    background: #121116;
+    color: #EEEDF9;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .toast:not(:has(.toast-action)) { padding-right: 18px; }
+  .toast--info { --toast-tone: var(--state-info); }
+  .toast--warning { --toast-tone: var(--state-warning); }
+  .toast--success { --toast-tone: var(--state-success); }
+  .toast--alert { --toast-tone: var(--state-error); }
+  .toast .icon { width: 18px; height: 18px; color: var(--toast-tone); }
+  .toast:not(.toast--info, .toast--warning, .toast--success, .toast--alert) .icon { color: var(--text-secondary); }
+  .toast-action {
+    -webkit-tap-highlight-color: transparent;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 22px;
+    background: none;
+    color: var(--accent-primary);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  @media (hover: hover) { .toast-action:hover { background: rgb(255 255 255 / 0.1); } }
+  .toast-list { display: grid; justify-items: start; gap: 10px; }
+  .toast-region {
+    position: fixed;
+    z-index: 30;
+    left: var(--gutter);
+    right: var(--gutter);
+    bottom: max(16px, env(safe-area-inset-bottom));
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .toast-region > * { pointer-events: auto; animation: toast-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .toast-region > [data-closing] { animation: toast-out 180ms ease-in forwards; }
+  @keyframes toast-in { from { opacity: 0; transform: translateY(16px) scale(0.96); } }
+  @keyframes toast-out { to { opacity: 0; transform: translateY(8px) scale(0.98); } }
+
+  .tip-wrap { position: relative; display: inline-flex; }
+  .tip {
+    position: absolute;
+    z-index: 20;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    translate: -50% 0;
+    display: none;
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: var(--text-primary);
+    color: var(--surface-panel);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .tip::after { content: ""; position: absolute; top: 100%; left: 50%; width: 8px; height: 8px; background: inherit; translate: -50% -50%; rotate: 45deg; }
+  .tip--start { left: 0; translate: none; }
+  .tip--start::after { left: 22px; }
+  .tip-wrap:has(:focus-visible) .tip, .tip--static { display: block; }
+  @media (hover: hover) { .tip-wrap:hover .tip { display: block; } }
+  .tip-wrap[data-dismissed] .tip:not(.tip--static) { display: none; }
+  .tip-demo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 44px; }
+  .tip-demo .divider { width: 1px; height: 28px; margin: 0 8px; background: var(--border-default); }
+
+  .demo-stack { display: grid; align-content: start; gap: 24px; }
+  .demo-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .demo-label { margin-bottom: 10px; font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+  .chip-swatch { display: grid; gap: 4px; justify-items: start; }
+
+  .nav-sample { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: var(--radius-control); background: color-mix(in srgb, var(--accent-primary) 10%, transparent); color: var(--accent-primary); font-weight: 600; }
+
+  .avatar {
+    --size: 36px;
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: var(--size);
+    height: var(--size);
+    flex: none;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--tone) var(--tone-tint, 18%), var(--surface-panel));
+    color: var(--tone);
+    font-size: calc(var(--size) * 0.36);
+    font-weight: 700;
+  }
+  .avatar--sm { --size: 28px; }
+  .avatar--lg { --size: 44px; }
+  .avatar--xl { --size: 56px; }
+  .avatar--more { background: var(--surface-raised); color: var(--text-secondary); }
+  .presence { position: absolute; right: -1px; bottom: -1px; width: 12px; height: 12px; border: 2px solid var(--surface-panel); border-radius: 50%; background: var(--state-success); }
+  .avatar-group { display: flex; padding-left: 8px; }
+  .avatar-group .avatar { margin-left: -8px; border: 2px solid var(--surface-panel); }
+  .person { display: flex; align-items: center; gap: 12px; }
+  .person-text { display: grid; line-height: 1.35; }
+  .person-text span { color: var(--text-muted); font-size: 14px; }
+
+  .progress-item { display: grid; gap: 8px; }
+  .progress-label { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+  .progress-label span:first-child { font-weight: 600; }
+  .progress-label span:last-child { color: var(--text-muted); font-family: var(--font-mono); font-size: 13px; }
+  .progress { height: 8px; border-radius: 4px; background: var(--border-default); }
+  .progress > span { display: block; height: 100%; border-radius: inherit; background: var(--tone, var(--accent-primary)); }
+  .progress[data-animated] > span { transition: width 450ms cubic-bezier(0.3, 0.7, 0.2, 1); }
+  .progress-steps { display: grid; gap: 18px; padding-top: 4px; }
+  .spinner {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    flex: none;
+    border: 2px solid color-mix(in srgb, currentColor 22%, transparent);
+    border-top-color: currentColor;
+    border-radius: 50%;
+    color: var(--accent-primary);
+    animation: spin 0.8s linear infinite;
+  }
+  .spinner--lg { width: 32px; height: 32px; border-width: 3px; }
+  .button .spinner { color: currentColor; width: 18px; height: 18px; }
+  @keyframes spin { to { rotate: 1turn; } }
+  @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2.4s; } }
+  .two-col { display: grid; gap: 24px; }
+  @media (width >= 680px) { .two-col { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+
+  .textarea { display: block; min-height: 112px; resize: vertical; line-height: 1.5; }
+  .search { position: relative; display: block; }
+  .search .icon { position: absolute; top: 50%; left: 12px; translate: 0 -50%; color: var(--text-muted); pointer-events: none; }
+  .search .input { padding-left: 42px; appearance: none; }
+  .search .input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+  .range-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .range-head output { color: var(--text-primary); font-weight: 600; }
+  .range { --fill: 36.8%; -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 44px; margin: 0; background: transparent; cursor: pointer; }
+  .range:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; border-radius: var(--radius-control); }
+  .range::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(to right, var(--accent-primary) var(--fill), var(--border-default) var(--fill)); }
+  .range::-moz-range-track { height: 6px; border-radius: 3px; background: linear-gradient(to right, var(--accent-primary) var(--fill), var(--border-default) var(--fill)); }
+  .range::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -9px; border: 2px solid var(--accent-primary); border-radius: 50%; background: var(--surface-panel); }
+  .range::-moz-range-thumb { width: 20px; height: 20px; border: 2px solid var(--accent-primary); border-radius: 50%; background: var(--surface-panel); }
+  .range-scale { display: flex; justify-content: space-between; margin-top: -4px; color: var(--text-muted); font-family: var(--font-mono); font-size: 12px; }
+  .inputs { display: grid; gap: 20px 24px; }
+  @media (width >= 680px) { .inputs { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .inputs .field:first-child { grid-row: span 2; } }
+
+  .empty { display: grid; justify-items: center; gap: 8px; max-width: 420px; margin: 0 auto; padding: 24px 0; text-align: center; }
+  .empty .icon-tile { width: 56px; height: 56px; border-radius: 16px; margin-bottom: 8px; }
+  .empty .icon-tile .icon { width: 26px; height: 26px; }
+  .empty h3 { font-size: 18px; font-weight: 700; }
+  .empty p { color: var(--text-secondary); }
+  .empty .demo-row { justify-content: center; margin-top: 12px; }
+
+  .table-panel { padding: 0; }
+  .table-wrap { overflow-x: auto; border-radius: var(--radius-panel); }
+  .table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 15px; }
+  .table th { padding: 12px 16px; border-bottom: 1px solid var(--border-default); color: var(--text-muted); font-size: 13px; font-weight: 600; text-align: left; white-space: nowrap; }
+  .table td { padding: 12px 16px; vertical-align: middle; white-space: nowrap; }
+  .table tbody tr + tr td { border-top: 1px solid var(--border-default); }
+  .table th:first-child, .table td:first-child { padding-left: 20px; }
+  .table th:last-child, .table td:last-child { padding-right: 20px; text-align: right; color: var(--text-muted); }
+  .table .tags { display: flex; gap: 6px; }
+  .row-link { display: inline-block; padding-block: 13px; margin-block: -13px; color: var(--text-primary); font-weight: 600; text-decoration: none; }
+  .table tbody tr.is-hover { background: color-mix(in srgb, var(--text-primary) 5%, transparent); }
+  @media (hover: hover) {
+    .table tbody tr:hover { background: color-mix(in srgb, var(--text-primary) 5%, transparent); }
+    .row-link:hover { text-decoration: underline; }
+  }
+  .hover-flag { margin-left: 8px; }
+  .table-note { margin-top: 10px; color: var(--text-muted); font-size: 13px; }
+
+  .props-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 24px 0 10px; }
+  .props-head h3 { font-size: 15px; font-weight: 700; }
+  .props-head code { color: var(--text-muted); }
+  .props { margin: 0; padding: 4px 20px; }
+  @media (width >= 600px) { .props { padding: 4px 24px; } }
+  .prop { display: grid; gap: 4px 24px; padding: 12px 0; }
+  .prop + .prop { border-top: 1px solid var(--border-default); }
+  @media (width >= 760px) { .prop { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
+  .prop dt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; min-width: 0; }
+  .prop dt code:first-child { color: var(--text-primary); font-weight: 600; }
+  .prop-type { color: var(--accent-primary); font-family: var(--font-mono); font-size: 12px; overflow-wrap: anywhere; }
+  .prop dd { margin: 0; color: var(--text-secondary); font-size: 14px; }
+  .prop-default { display: block; color: var(--text-muted); font-size: 13px; }
+  .prop dd code { font-size: 12px; white-space: normal; overflow-wrap: anywhere; }
+  .props + .usage { margin-top: 12px; }
+  .usage code { white-space: pre; }
+  .usage { margin: 0; padding: 12px 14px; overflow-x: auto; border-radius: 10px; background: var(--surface-sunken); border: 1px solid var(--border-default); color: var(--text-secondary); font: 12px/1.6 var(--font-mono); }
+  .value-readout { color: var(--text-muted); font-family: var(--font-mono); font-size: 12px; overflow-wrap: anywhere; }
+  .custom-pills { display: flex; flex-wrap: wrap; gap: 16px 24px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dropdown, .popover, .popover::backdrop, .toast-region > *, .segmented-thumb, .segmented label > span,
+    .switch, .switch::after, .tablist button, .tab-indicator, .progress > span, .select-box > .icon {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-dash" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+  <symbol id="i-error" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></symbol>
+  <symbol id="i-warning" viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+  <symbol id="i-success" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-logs" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></symbol>
+  <symbol id="i-redeploy" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></symbol>
+  <symbol id="i-auto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-light" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></symbol>
+  <symbol id="i-dark" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+</svg>
+
+<header class="site-header wrap">
+  <a class="wordmark" href="#top" aria-label="Orbit">
+    <span class="wordmark-tile" aria-hidden="true">
+      <svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="4.6" fill="currentColor"/><ellipse cx="16" cy="16" rx="9.5" ry="3.6" fill="none" stroke="currentColor" stroke-width="2" transform="rotate(-28 16 16)"/></svg>
+    </span>
+    Orbit
+  </a>
+  <div data-theme-picker></div>
+</header>
+
+<div class="layout wrap" id="top">
+  <div class="intro">
+    <h1>Components</h1>
+    <p>Every control Orbit's web pages are built from, in light and dark. Each section shows a control and the props its Preact component will take. The demos here are plain HTML and JavaScript that use those same props; the Preact components get built in Pupload afterwards.</p>
+    <div class="legend">
+      <span><span class="pill tone-accent">From Pupload</span> as it is in Pupload now</span>
+      <span><span class="pill tone-orange">Pupload, updated</span> in Pupload, with changes to make there</span>
+      <span><span class="pill tone-teal">New</span> not in Pupload yet</span>
+    </div>
+  </div>
+
+  <nav class="toc" aria-label="On this page">
+    <div class="toc-group">
+      <p class="toc-heading" id="toc-pupload">In Pupload</p>
+      <ul class="toc-list" aria-labelledby="toc-pupload">
+        <li><a href="#buttons">Buttons</a></li>
+        <li><a href="#text-fields">Text fields</a></li>
+        <li><a href="#alerts">Alerts</a></li>
+        <li><a href="#picker">Theme picker</a></li>
+        <li><a href="#wordmark">Wordmark</a></li>
+      </ul>
+    </div>
+    <div class="toc-group">
+      <p class="toc-heading" id="toc-new">New</p>
+      <ul class="toc-list" aria-labelledby="toc-new">
+        <li><a href="#select">Select</a></li>
+        <li><a href="#checkboxes">Checkboxes</a></li>
+        <li><a href="#radios">Radios &amp; segmented</a></li>
+        <li><a href="#switches">Switches</a></li>
+        <li><a href="#dialogs">Dialogs</a></li>
+        <li><a href="#popover">Popover</a></li>
+        <li><a href="#menu">Action menu</a></li>
+        <li><a href="#tabs">Tabs</a></li>
+        <li><a href="#toasts">Toasts</a></li>
+        <li><a href="#tooltip">Tooltip</a></li>
+        <li><a href="#badges">Badges &amp; pills</a></li>
+        <li><a href="#avatars">Avatars</a></li>
+        <li><a href="#progress">Progress</a></li>
+        <li><a href="#inputs">More inputs</a></li>
+        <li><a href="#empty">Empty state</a></li>
+        <li><a href="#table">Table rows</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main>
+    <section class="section" id="buttons" aria-labelledby="buttons-h">
+      <div class="section-head"><h2 id="buttons-h">Buttons</h2><span class="pill tone-orange">Pupload, updated</span></div>
+      <p class="section-lede">Filled purple for the main action and an outline for the rest, with red versions of both for actions that destroy something. 44px tall with an 8px radius; the fill brightens on hover. In dark mode a disabled button turns flat grey, so it can't be mistaken for one you can press.</p>
+      <div class="panel">
+        <div class="specs">
+          <figure class="spec">
+            <button class="button button--primary" type="button">New report</button>
+            <figcaption class="caption">variant="primary"</figcaption>
+          </figure>
+          <figure class="spec">
+            <button class="button button--secondary" type="button">Export</button>
+            <figcaption class="caption">variant="secondary"</figcaption>
+          </figure>
+          <figure class="spec">
+            <button class="button button--danger" type="button">Delete service</button>
+            <figcaption class="caption">variant="danger"</figcaption>
+          </figure>
+          <figure class="spec">
+            <button class="button button--danger-secondary" type="button">Roll back</button>
+            <figcaption class="caption">variant="danger-secondary"</figcaption>
+          </figure>
+          <figure class="spec spec--wide">
+            <div class="spec-row">
+              <button class="button button--primary" type="button" disabled>Deploy</button>
+              <button class="button button--secondary" type="button" disabled>Export</button>
+              <button class="button button--danger" type="button" disabled>Delete service</button>
+              <button class="button button--danger-secondary" type="button" disabled>Roll back</button>
+            </div>
+            <figcaption class="caption">disabled</figcaption>
+          </figure>
+          <figure class="spec">
+            <a class="button button--secondary" href="#buttons">View docs</a>
+            <figcaption class="caption">href, renders an &lt;a&gt;</figcaption>
+          </figure>
+          <figure class="spec spec--wide">
+            <button class="button button--primary button--block" type="button">Sign in</button>
+            <figcaption class="caption">block</figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="props-head"><h3>Props</h3><code>&lt;Button&gt;</code></div>
+      <dl class="panel props">
+        <div class="prop"><dt><code>variant</code><span class="prop-type">'primary' | 'secondary' | 'danger' | 'danger-secondary'</span></dt><dd>Which style. The two danger variants are new. <span class="prop-default">Required</span></dd></div>
+        <div class="prop"><dt><code>block</code><span class="prop-type">boolean</span></dt><dd>Fills the width of its container. <span class="prop-default">Default: false</span></dd></div>
+        <div class="prop"><dt><code>as</code><span class="prop-type">'button' | 'a'</span></dt><dd>The element to render. <span class="prop-default">Default: 'a' when there's an href, otherwise 'button'</span></dd></div>
+        <div class="prop"><dt><code>...rest</code><span class="prop-type">button or anchor attributes</span></dt><dd>Passed through, so <code>disabled</code>, <code>type</code>, <code>onClick</code> and <code>href</code> work as usual.</dd></div>
+      </dl>
+    </section>
+
+    <section class="section" id="text-fields" aria-labelledby="text-fields-h">
+      <div class="section-head"><h2 id="text-fields-h">Text fields</h2><span class="pill tone-orange">Pupload, updated</span></div>
+      <p class="section-lede">A 13px label over a 44px input with 16px text, so iOS doesn't zoom. An invalid field's border turns red; pair it with an error alert. A field whose value passed a check, like a username that's free, gets a purple border. That's thinner than the focus ring, so the two don't look alike.</p>
+      <div class="panel fields">
+        <div class="field">
+          <label class="field"><span class="field-label">Username</span><input class="input" type="text" name="username" autocapitalize="none" autocomplete="off"></label>
+          <span class="caption">empty</span>
+        </div>
+        <div class="field">
+          <label class="field"><span class="field-label">Email</span><input class="input" type="email" name="email" value="jordan@orbit.dev" autocomplete="off"></label>
+          <span class="caption">filled</span>
+        </div>
+        <div class="field">
+          <label class="field"><span class="field-label">Team handle</span><input class="input input--success" type="text" name="handle" value="orbit-ops" autocapitalize="none" autocomplete="off"></label>
+          <span class="caption">success</span>
+        </div>
+        <div class="field">
+          <label class="field"><span class="field-label">Password</span><input class="input" type="password" name="password" value="orbit-2026" aria-invalid="true" autocomplete="off"></label>
+          <span class="caption">aria-invalid="true"</span>
+        </div>
+        <div class="field">
+          <label class="field"><span class="field-label">Server</span><input class="input" type="text" name="server" value="orbit.example.com" disabled></label>
+          <span class="caption">disabled</span>
+        </div>
+      </div>
+      <div class="props-head"><h3>Props</h3><code>&lt;TextField&gt;</code></div>
+      <dl class="panel props">
+        <div class="prop"><dt><code>label</code><span class="prop-type">string</span></dt><dd>The label above the input. <span class="prop-default">Required</span></dd></div>
+        <div class="prop"><dt><code>success</code><span class="prop-type">boolean</span></dt><dd>New. Gives the field a purple border, for a value that passed a check. <span class="prop-default">Default: false</span></dd></div>
+        <div class="prop"><dt><code>disableAutocapitalize</code>, <code>disableAutocorrect</code>, <code>disableSpellcheck</code><span class="prop-type">boolean</span></dt><dd>Turn off iOS's help for usernames, hostnames and codes. <span class="prop-default">Default: false</span></dd></div>
+        <div class="prop"><dt><code>...rest</code><span class="prop-type">input attributes</span></dt><dd>Passed to the &lt;input&gt;. <code>aria-invalid="true"</code> gives the red border.</dd></div>
+      </dl>
+    </section>
+
+    <section class="section" id="alerts" aria-labelledby="alerts-h">
+      <div class="section-head"><h2 id="alerts-h">Alerts</h2><span class="pill tone-orange">Pupload, updated</span></div>
+      <p class="section-lede">The state colour at 15% behind text in the full colour, with a leading icon and an optional bold title. Error replaces Pupload's current alert; warning, info and success are new.</p>
+      <div class="panel alerts">
+        <div class="alert alert--error" role="alert"><svg class="alert-icon" aria-hidden="true"><use href="#i-error"/></svg><div class="alert-body"><strong class="alert-title">Failing health checks</strong><span>notifications is failing in eu-west. Rolled back to v0.8.2 at 14:02.</span></div></div>
+        <div class="alert alert--warning" role="alert"><svg class="alert-icon" aria-hidden="true"><use href="#i-warning"/></svg><div class="alert-body"><strong class="alert-title">Degraded</strong><span>ingest-worker p95 latency is above 800ms.</span></div></div>
+        <div class="alert alert--info" role="alert"><svg class="alert-icon" aria-hidden="true"><use href="#i-info"/></svg><div class="alert-body"><strong class="alert-title">Deploying</strong><span>search-indexer v4.0.0-rc.2 to staging.</span></div></div>
+        <div class="alert alert--success" role="alert"><svg class="alert-icon" aria-hidden="true"><use href="#i-success"/></svg><div class="alert-body"><strong class="alert-title">Healthy</strong><span>api-gateway v2.14.1 in prod, us-east.</span></div></div>
+        <div class="alert alert--error" role="alert"><svg class="alert-icon" aria-hidden="true"><use href="#i-error"/></svg><div class="alert-body"><span>Wrong username or password.</span></div></div>
+        <p class="caption">The last one has no title, the way the sign-in page uses it.</p>
+      </div>
+      <div class="props-head"><h3>Props</h3><code>&lt;Alert&gt;</code></div>
+      <dl class="panel props">
+        <div class="prop"><dt><code>message</code><span class="prop-type">string | null</span></dt><dd>The text. <code>null</code> hides the alert, as it does now. <span class="prop-default">Required</span></dd></div>
+        <div class="prop"><dt><code>variant</code><span class="prop-type">'error' | 'warning' | 'info' | 'success'</span></dt><dd>Sets the colour and the icon. <span class="prop-default">Default: 'error'</span></dd></div>
+        <div class="prop"><dt><code>title</code><span class="prop-type">string</span></dt><dd>Optional bold line above the message.</dd></div>
+      </dl>
+    </section>
+
+    <section class="section" id="picker" aria-labelledby="picker-h">
+      <div class="section-head"><h2 id="picker-h">Theme picker</h2><span class="pill tone-accent">From Pupload</span></div>
+      <p class="section-lede">The live one is at the top-right of this page. It's the only light/dark control.</p>
+      <div class="panel note-grid">
+        <ul class="note-list">
+          <li><strong>A 44px round button</strong> showing the current choice: Auto, Light or Dark.</li>
+          <li><strong>Tap it</strong> and the three options fan out left, down-left and down by 76px; the current one has an accent ring. The button turns into a close ×.</li>
+          <li><strong>Keyboard:</strong> arrow keys move between options, Escape closes and returns focus.</li>
+          <li><strong>Saved</strong> in localStorage and applied before paint by theme-init.js, so pages don't flash.</li>
+          <li><strong>Placement:</strong> top-right, with about 130px free to its left and below, no clipping ancestor, and a header with a z-index above the content.</li>
+        </ul>
+        <svg class="fan" viewBox="0 0 220 160" role="img" aria-label="Diagram: the three options fan out left, down-left and down from the button">
+          <path class="path" d="M86 30 A76 76 0 0 0 162 106"/>
+          <circle class="ring ring--on" cx="86" cy="30" r="21"/>
+          <circle class="ring" cx="108.3" cy="83.7" r="21"/>
+          <circle class="ring" cx="162" cy="106" r="21"/>
+          <circle class="ring ring--trigger" cx="162" cy="30" r="21"/>
+          <use class="on" href="#i-auto" x="77" y="21" width="18" height="18"/>
+          <use href="#i-light" x="99.3" y="74.7" width="18" height="18"/>
+          <use href="#i-dark" x="153" y="97" width="18" height="18"/>
+          <use href="#i-x" x="152" y="20" width="20" height="20"/>
+          <text x="58" y="34" text-anchor="end">Auto</text>
+          <text x="80" y="88" text-anchor="end">Light</text>
+          <text x="162" y="146" text-anchor="middle">Dark</text>
+        </svg>
+      </div>
+    </section>
+
+    <section class="section" id="wordmark" aria-labelledby="wordmark-h">
+      <div class="section-head"><h2 id="wordmark-h">Wordmark</h2><span class="pill tone-accent">From Pupload</span></div>
+      <p class="section-lede">Orbit's glyph in Pupload's tinted tile. Resize it with <code>--wordmark-gap</code>, <code>--wordmark-font-size</code>, <code>--wordmark-tile-size</code> and <code>--wordmark-tile-radius</code>.</p>
+      <div class="panel demo-stack">
+        <div class="wordmarks">
+          <figure class="spec">
+            <span class="wordmark">
+              <span class="wordmark-tile" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="4.6" fill="currentColor"/><ellipse cx="16" cy="16" rx="9.5" ry="3.6" fill="none" stroke="currentColor" stroke-width="2" transform="rotate(-28 16 16)"/></svg></span>
+              Orbit
+            </span>
+            <figcaption class="caption">default · 32px tile, 18px</figcaption>
+          </figure>
+          <figure class="spec">
+            <span class="wordmark wordmark--large">
+              <span class="wordmark-tile" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="4.6" fill="currentColor"/><ellipse cx="16" cy="16" rx="9.5" ry="3.6" fill="none" stroke="currentColor" stroke-width="2" transform="rotate(-28 16 16)"/></svg></span>
+              Orbit
+            </span>
+            <figcaption class="caption">phone sign-in · 44px tile, 24px</figcaption>
+          </figure>
+          <figure class="spec">
+            <span class="tiles" aria-hidden="true">
+              <span class="wordmark-tile"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="4.6" fill="currentColor"/><ellipse cx="16" cy="16" rx="9.5" ry="3.6" fill="none" stroke="currentColor" stroke-width="2" transform="rotate(-28 16 16)"/></svg></span>
+              <span class="wordmark-tile"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="4.6" fill="currentColor"/><ellipse cx="16" cy="16" rx="9.5" ry="3.6" fill="none" stroke="currentColor" stroke-width="2" transform="rotate(-28 16 16)"/></svg></span>
+              <span class="wordmark-tile"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="4.6" fill="currentColor"/><ellipse cx="16" cy="16" rx="9.5" ry="3.6" fill="none" stroke="currentColor" stroke-width="2" transform="rotate(-28 16 16)"/></svg></span>
+            </span>
+            <figcaption class="caption">tile alone · 24, 32, 64px</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="select" aria-labelledby="select-h">
+      <div class="section-head"><h2 id="select-h">Select</h2><span class="pill tone-teal">New</span></div>
+      <p class="section-lede">One component for every dropdown. Props turn on search, multiple choices and adding new values, and can draw each row however you like. Arrow keys move, Enter picks, and Escape or a tap anywhere outside closes it. The list fades and slides in.</p>
+      <div class="options">
+        <div class="option">
+          <div class="option-head"><h3>Plain</h3><p><code>&lt;Select label="Region" options={regions} value="us-east" /&gt;</code></p></div>
+          <div class="option-demo"><div data-select="region"></div><p class="value-readout" data-readout="region"></p></div>
+        </div>
+        <div class="option">
+          <div class="option-head"><h3>Searchable, with custom rows</h3><p><code>searchable renderOption={serviceRow}</code></p></div>
+          <div class="option-demo"><div data-select="service"></div><p class="value-readout" data-readout="service"></p></div>
+        </div>
+        <div class="option">
+          <div class="option-head"><h3>Multiple</h3><p><code>multiple searchable</code>. Backspace in the empty search removes the last choice.</p></div>
+          <div class="option-demo"><div data-select="regions"></div><p class="value-readout" data-readout="regions"></p></div>
+        </div>
+        <div class="option">
+          <div class="option-head"><h3>Multiple, adding new values</h3><p><code>multiple creatable renderOption={tagRow}</code>. Type a tag that isn't there to add it.</p></div>
+          <div class="option-demo"><div data-select="tags"></div><p class="value-readout" data-readout="tags"></p></div>
+        </div>
+      </div>
+      <div class="props-head"><h3>Props</h3><code>&lt;Select&gt;</code></div>
+      <dl class="panel props">
+        <div class="prop"><dt><code>label</code><span class="prop-type">string</span></dt><dd>The label above the field. <span class="prop-default">Required</span></dd></div>
+        <div class="prop"><dt><code>options</code><span class="prop-type">{ value: string, label: string, ... }[]</span></dt><dd>The choices. Extra fields are kept and passed to <code>renderOption</code>. <span class="prop-default">Required</span></dd></div>
+        <div class="prop"><dt><code>value</code><span class="prop-type">string | null, or string[] with multiple</span></dt><dd>The current choice. <span class="prop-default">Default: null, or [] with multiple</span></dd></div>
+        <div class="prop"><dt><code>onChange</code><span class="prop-type">(value) =&gt; void</span></dt><dd>Called with the new value, in the same shape as <code>value</code>.</dd></div>
+        <div class="prop"><dt><code>multiple</code><span class="prop-type">boolean</span></dt><dd>Allows several choices. They show as chips with a remove button, and the list stays open while you pick. <span class="prop-default">Default: false</span></dd></div>
+        <div class="prop"><dt><code>searchable</code><span class="prop-type">boolean</span></dt><dd>Puts a text field in place of the button, and filters the list by label as you type. <span class="prop-default">Default: false</span></dd></div>
+        <div class="prop"><dt><code>creatable</code><span class="prop-type">boolean</span></dt><dd>Adds an “Add …” row when what you've typed matches no label. Turns on searching too. <span class="prop-default">Default: false</span></dd></div>
+        <div class="prop"><dt><code>onCreate</code><span class="prop-type">(label: string) =&gt; Option</span></dt><dd>Builds the option for a value that was added, which is then chosen. <span class="prop-default">Default: { value: label, label }</span></dd></div>
+        <div class="prop"><dt><code>renderOption</code><span class="prop-type">(option, { selected }) =&gt; ComponentChildren</span></dt><dd>Draws a row's content. The check mark and the highlight stay the component's. <span class="prop-default">Default: the label</span></dd></div>
+        <div class="prop"><dt><code>placeholder</code><span class="prop-type">string</span></dt><dd>Shown when nothing is chosen. <span class="prop-default">Default: 'Choose…'</span></dd></div>
+        <div class="prop"><dt><code>emptyMessage</code><span class="prop-type">string</span></dt><dd>Shown when the search matches nothing. <span class="prop-default">Default: 'No matches'</span></dd></div>
+        <div class="prop"><dt><code>disabled</code><span class="prop-type">boolean</span></dt><dd><span class="prop-default">Default: false</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="section" id="checkboxes" aria-labelledby="checkboxes-h">
+      <div class="section-head"><h2 id="checkboxes-h">Checkboxes</h2><span class="pill tone-teal">New</span></div>
+      <p class="section-lede">A 20px rounded square: checked, unchecked, mixed and disabled, with the whole row as the 44px target.</p>
+      <div class="panel">
+        <fieldset class="checks">
+          <legend class="visually-hidden">Notifications</legend>
+          <label class="check"><input class="sr-input" type="checkbox" checked><span class="box" aria-hidden="true"><svg class="icon i-on"><use href="#i-check"/></svg><svg class="icon i-mixed"><use href="#i-dash"/></svg></span>Push alerts<span class="state">checked</span></label>
+          <label class="check"><input class="sr-input" type="checkbox"><span class="box" aria-hidden="true"><svg class="icon i-on"><use href="#i-check"/></svg><svg class="icon i-mixed"><use href="#i-dash"/></svg></span>Critical only<span class="state">unchecked</span></label>
+          <label class="check"><input class="sr-input" type="checkbox" data-indeterminate><span class="box" aria-hidden="true"><svg class="icon i-on"><use href="#i-check"/></svg><svg class="icon i-mixed"><use href="#i-dash"/></svg></span>All regions<span class="state">mixed</span></label>
+          <label class="check"><input class="sr-input" type="checkbox" disabled><span class="box" aria-hidden="true"><svg class="icon i-on"><use href="#i-check"/></svg><svg class="icon i-mixed"><use href="#i-dash"/></svg></span>SMS alerts<span class="state">disabled</span></label>
+          <label class="check"><input class="sr-input" type="checkbox" checked disabled><span class="box" aria-hidden="true"><svg class="icon i-on"><use href="#i-check"/></svg><svg class="icon i-mixed"><use href="#i-dash"/></svg></span>Audit log<span class="state">disabled, on</span></label>
+        </fieldset>
+      </div>
+    </section>
+
+    <section class="section" id="radios" aria-labelledby="radios-h">
+      <div class="section-head"><h2 id="radios-h">Radios &amp; segmented control</h2><span class="pill tone-teal">New</span></div>
+      <p class="section-lede">Radios are drawn like the checkboxes. The segmented control is the same choice in a row, for two to five short options; the purple thumb slides to the one you pick.</p>
+      <div class="panel">
+        <fieldset class="radios">
+          <legend class="field-label">Route new alerts to</legend>
+          <label class="check"><input class="sr-input" type="radio" name="route" checked><span class="box box--radio" aria-hidden="true"></span>The service's owner</label>
+          <label class="check"><input class="sr-input" type="radio" name="route"><span class="box box--radio" aria-hidden="true"></span>The whole team</label>
+          <label class="check"><input class="sr-input" type="radio" name="route"><span class="box box--radio" aria-hidden="true"></span>Nobody (mute for 24 hours)</label>
+          <label class="check"><input class="sr-input" type="radio" name="route" disabled><span class="box box--radio" aria-hidden="true"></span>On-call rotation<span class="state">disabled</span></label>
+        </fieldset>
+      </div>
+      <h3 class="sub-head">Segmented control</h3>
+      <div class="panel segmented-demos">
+        <fieldset class="segmented">
+          <legend class="field-label">Time range</legend>
+          <div class="segmented-track">
+            <span class="segmented-thumb" aria-hidden="true"></span>
+            <label><input class="sr-input" type="radio" name="range"><span>1h</span></label>
+            <label><input class="sr-input" type="radio" name="range" checked><span>24h</span></label>
+            <label><input class="sr-input" type="radio" name="range"><span>7d</span></label>
+            <label><input class="sr-input" type="radio" name="range"><span>14d</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="segmented">
+          <legend class="field-label">Environment</legend>
+          <div class="segmented-track">
+            <span class="segmented-thumb" aria-hidden="true"></span>
+            <label><input class="sr-input" type="radio" name="env" checked><span>prod</span></label>
+            <label><input class="sr-input" type="radio" name="env"><span>staging</span></label>
+            <label><input class="sr-input" type="radio" name="env"><span>canary</span></label>
+          </div>
+        </fieldset>
+      </div>
+    </section>
+
+    <section class="section" id="switches" aria-labelledby="switches-h">
+      <div class="section-head"><h2 id="switches-h">Switches</h2><span class="pill tone-teal">New</span></div>
+      <p class="section-lede">For settings that apply at once, in iOS's 51×31 proportions. The knob slides across and the track fades to purple.</p>
+      <div class="panel switch-list">
+        <label class="switch-row"><span>Push alerts</span><input class="sr-input" type="checkbox" role="switch" checked><span class="switch" aria-hidden="true"></span></label>
+        <label class="switch-row"><span>Critical only</span><input class="sr-input" type="checkbox" role="switch"><span class="switch" aria-hidden="true"></span></label>
+        <label class="switch-row"><span>SMS alerts</span><input class="sr-input" type="checkbox" role="switch" disabled><span class="switch" aria-hidden="true"></span></label>
+        <label class="switch-row"><span>Audit log</span><input class="sr-input" type="checkbox" role="switch" checked disabled><span class="switch" aria-hidden="true"></span></label>
+      </div>
+    </section>
+
+    <section class="section" id="dialogs" aria-labelledby="dialogs-h">
+      <div class="section-head"><h2 id="dialogs-h">Dialogs</h2><span class="pill tone-teal">New</span></div>
+      <p class="section-lede">A native &lt;dialog&gt; on the scrim. Escape, the left button or a click on the backdrop closes it. The icon is optional; when there is one, the title sits to its right, centred on it. The buttons default to Cancel on the left and OK on the right.</p>
+      <div class="options options--3">
+        <div class="option">
+          <div class="option-head"><h3>No icon</h3><p><code>primaryButtonProps={{ children: 'Deploy' }}</code></p></div>
+          <div class="option-demo">
+            <div class="preview" data-preview="dialog-confirm" inert aria-hidden="true"></div>
+            <button class="button button--secondary button--block" type="button" data-dialog="dialog-confirm">Open dialog</button>
+          </div>
+        </div>
+        <div class="option">
+          <div class="option-head"><h3>Icon, danger button</h3><p><code>icon="trash" iconVariant="alert"</code> and <code>variant: 'danger'</code></p></div>
+          <div class="option-demo">
+            <div class="preview" data-preview="dialog-delete" inert aria-hidden="true"></div>
+            <button class="button button--secondary button--block" type="button" data-dialog="dialog-delete">Open dialog</button>
+          </div>
+        </div>
+        <div class="option">
+          <div class="option-head"><h3>One button</h3><p><code>secondaryButtonProps={null}</code></p></div>
+          <div class="option-demo">
+            <div class="preview" data-preview="dialog-done" inert aria-hidden="true"></div>
+            <button class="button button--secondary button--block" type="button" data-dialog="dialog-done">Open dialog</button>
+          </div>
+        </div>
+      </div>
+      <div class="props-head"><h3>Props</h3><code>&lt;Dialog&gt;</code></div>
+      <dl class="panel props">
+        <div class="prop"><dt><code>open</code><span class="prop-type">boolean</span></dt><dd>Shows the dialog as a modal. <span class="prop-default">Required</span></dd></div>
+        <div class="prop"><dt><code>onClose</code><span class="prop-type">() =&gt; void</span></dt><dd>Called on Escape, a backdrop click, and by the default left button. <span class="prop-default">Required</span></dd></div>
+        <div class="prop"><dt><code>title</code><span class="prop-type">string | ComponentChildren</span></dt><dd>The heading. <span class="prop-default">Required</span></dd></div>
+        <div class="prop"><dt><code>content</code><span class="prop-type">string | ComponentChildren</span></dt><dd>The body, below the title.</dd></div>
+        <div class="prop"><dt><code>icon</code><span class="prop-type">icon name</span></dt><dd>Optional. Draws a tinted tile with the title to its right. <span class="prop-default">Default: none</span></dd></div>
+        <div class="prop"><dt><code>iconVariant</code><span class="prop-type">'accent' | 'info' | 'warning' | 'success' | 'alert'</span></dt><dd>The tile's colour. <span class="prop-default">Default: 'accent'</span></dd></div>
+        <div class="prop"><dt><code>primaryButtonProps</code><span class="prop-type">Partial&lt;ButtonProps&gt;</span></dt><dd>The right button. Merged over the default key by key, so <code>{ children: 'Deploy' }</code> keeps the primary style. <span class="prop-default">Default: { variant: 'primary', children: 'OK' }</span></dd></div>
+        <div class="prop"><dt><code>secondaryButtonProps</code><span class="prop-type">Partial&lt;ButtonProps&gt; | null</span></dt><dd>The left button, merged the same way. <code>null</code> leaves it out. <span class="prop-default">Default: { variant: 'secondary', children: 'Cancel', onClick: onClose }</span></dd></div>
+      </dl>
+      <pre class="usage"><code>&lt;Dialog
+  open={deleting}
+  onClose={() =&gt; setDeleting(false)}
+  icon="trash"
+  iconVariant="alert"
+  title="Delete billing-service?"
+  content="This removes the service, its 3 environments and its deploy history. It can't be undone."
+  primaryButtonProps={{ variant: 'danger', children: 'Delete service', onClick: remove }}
+/&gt;</code></pre>
+    </section>
+
+    <section class="section" id="popover" aria-labelledby="popover-h">
+      <div class="section-head"><h2 id="popover-h">Popover</h2><span class="pill tone-teal">New</span></div>
+      <p class="section-lede">For filters and forms that need more room than a dialog. On a phone it slides up from the bottom as a sheet; from 600px wide it slides in from the right as a drawer. It slides back out when it closes.</p>
+      <div class="panel popover-demo">
+        <button class="button button--secondary" type="button" data-dialog="popover-filter"><svg class="icon" aria-hidden="true"><use href="#i-filter"/></svg>Filter deployments</button>
+        <p class="muted">Try it at a phone width and a wider one.</p>
+      </div>
+      <div class="props-head"><h3>Props</h3><code>&lt;Popover&gt;</code></div>
+      <dl class="panel props">
+        <div class="prop"><dt><code>open</code><span class="prop-type">boolean</span></dt><dd>Slides the popover in, or out when it turns false. <span class="prop-default">Required</span></dd></div>
+        <div class="prop"><dt><code>onClose</code><span class="prop-type">() =&gt; void</span></dt><dd>Called on Escape, a backdrop click and the close button. <span class="prop-default">Required</span></dd></div>
+        <div class="prop"><dt><code>title</code><span class="prop-type">string | ComponentChildren</span></dt><dd>The heading beside the close button. <span class="prop-default">Required</span></dd></div>
+        <div class="prop"><dt><code>children</code><span class="prop-type">ComponentChildren</span></dt><dd>The body. It scrolls when it's taller than the screen.</dd></div>
+        <div class="prop"><dt><code>footer</code><span class="prop-type">ComponentChildren</span></dt><dd>Optional. Pinned below the body, for the form's buttons.</dd></div>
+      </dl>
+    </section>
+
+    <section class="section" id="menu" aria-labelledby="menu-h">
+      <div class="section-head"><h2 id="menu-h">Action menu</h2><span class="pill tone-teal">New</span></div>
+      <p class="section-lede">From a ⋯ button at the end of a row. It grows out of the button's corner, and a tap anywhere outside closes it. Arrow keys move, Enter picks, Escape closes; the destructive item sits last, in red, after a separator.</p>
+      <div class="panel">
+        <div class="row-demo">
+          <span class="icon-tile tone-success" aria-hidden="true"><svg class="icon"><use href="#i-success"/></svg></span>
+          <div class="row-demo-main"><strong>api-gateway</strong><span>v2.14.1 · prod · 2m ago</span></div>
+          <div class="anchor" data-menu>
+            <button class="icon-button" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="service-menu" aria-label="Actions for api-gateway"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button>
+            <div class="dropdown menu" id="service-menu" role="menu" aria-label="api-gateway" hidden>
+              <button class="menu-item" type="button" role="menuitem" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#i-logs"/></svg>View logs</button>
+              <button class="menu-item" type="button" role="menuitem" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#i-redeploy"/></svg>Redeploy</button>
+              <button class="menu-item" type="button" role="menuitem" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>Copy version</button>
+              <button class="menu-item" type="button" role="menuitem" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#i-undo"/></svg>Roll back to v2.14.0</button>
+              <div class="menu-separator" role="separator"></div>
+              <button class="menu-item menu-item--danger" type="button" role="menuitem" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg>Delete service</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="tabs" aria-labelledby="tabs-h">
+      <div class="section-head"><h2 id="tabs-h">Tabs</h2><span class="pill tone-teal">New</span></div>
+      <p class="section-lede">For sections of a page under its title. The purple underline slides to the tab you pick; left and right arrows move between tabs.</p>
+      <div class="panel">
+        <div class="tablist" role="tablist" aria-label="Service">
+          <button type="button" role="tab" id="tab-1" aria-controls="tabpanel-1" aria-selected="true">Overview</button>
+          <button type="button" role="tab" id="tab-2" aria-controls="tabpanel-2" aria-selected="false" tabindex="-1">Deploys</button>
+          <button type="button" role="tab" id="tab-3" aria-controls="tabpanel-3" aria-selected="false" tabindex="-1">Alerts <span class="count count--tint">3</span></button>
+        </div>
+        <div class="tabpanel" role="tabpanel" id="tabpanel-1" aria-labelledby="tab-1"><strong>18,204</strong> active users, <strong>0.31%</strong> error rate, <strong>142ms</strong> average response.</div>
+        <div class="tabpanel" role="tabpanel" id="tabpanel-2" aria-labelledby="tab-2" hidden><strong>api-gateway v2.14.1</strong> 2m ago · <strong>search-indexer v4.0.0-rc.2</strong> just now</div>
+        <div class="tabpanel" role="tabpanel" id="tabpanel-3" aria-labelledby="tab-3" hidden><strong>3 unread:</strong> notifications failing health checks, ingest-worker latency, billing-service certificate.</div>
+      </div>
+    </section>
+
+    <section class="section" id="toasts" aria-labelledby="toasts-h">
+      <div class="section-head"><h2 id="toasts-h">Toasts</h2><span class="pill tone-teal">New</span></div>
+      <p class="section-lede">Short confirmations in a near-black capsule at the bottom of the screen, the same in light and dark mode. A variant adds an outline and icon in its colour. Toasts slide up, then fade out after four seconds.</p>
+      <div class="panel two-col">
+        <div class="toast-list" data-toast-examples inert aria-hidden="true"></div>
+        <div class="demo-stack">
+          <p class="demo-label">Show one</p>
+          <div class="demo-row" data-toast-buttons></div>
+        </div>
+      </div>
+      <div class="props-head"><h3>Props</h3><code>showToast(props)</code></div>
+      <dl class="panel props">
+        <div class="prop"><dt><code>message</code><span class="prop-type">string</span></dt><dd>One short line. <span class="prop-default">Required</span></dd></div>
+        <div class="prop"><dt><code>variant</code><span class="prop-type">'info' | 'warning' | 'success' | 'alert'</span></dt><dd>Adds an outline and icon in that colour. Leave it out for a plain toast with a faint grey outline.</dd></div>
+        <div class="prop"><dt><code>action</code><span class="prop-type">{ label: string, onClick: () =&gt; void }</span></dt><dd>Optional button at the end, like Undo. Pressing it also dismisses the toast.</dd></div>
+        <div class="prop"><dt><code>icon</code><span class="prop-type">icon name | null</span></dt><dd>Overrides the variant's icon; <code>null</code> leaves it out. <span class="prop-default">Default: the variant's icon</span></dd></div>
+        <div class="prop"><dt><code>duration</code><span class="prop-type">number</span></dt><dd>Milliseconds before it fades out. <span class="prop-default">Default: 4000</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="section" id="tooltip" aria-labelledby="tooltip-h">
+      <div class="section-head"><h2 id="tooltip-h">Tooltip</h2><span class="pill tone-teal">New</span></div>
+      <p class="section-lede">Inverted colours, for naming icon-only buttons. Shows on hover or keyboard focus; Escape hides it. Touch screens never see it, so it can't hold anything essential.</p>
+      <div class="panel">
+        <div class="tip-demo">
+          <span class="tip-wrap">
+            <button class="icon-button icon-button--bordered" type="button" aria-labelledby="tip-1"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button>
+            <span class="tip tip--static tip--start" role="tooltip" id="tip-1">Copy version</span>
+          </span>
+          <span class="divider" aria-hidden="true"></span>
+          <span class="tip-wrap">
+            <button class="icon-button" type="button" aria-labelledby="tip-2"><svg class="icon" aria-hidden="true"><use href="#i-logs"/></svg></button>
+            <span class="tip" role="tooltip" id="tip-2">View logs</span>
+          </span>
+          <span class="tip-wrap">
+            <button class="icon-button" type="button" aria-labelledby="tip-3"><svg class="icon" aria-hidden="true"><use href="#i-redeploy"/></svg></button>
+            <span class="tip" role="tooltip" id="tip-3">Redeploy</span>
+          </span>
+          <span class="tip-wrap">
+            <button class="icon-button" type="button" aria-labelledby="tip-4"><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg></button>
+            <span class="tip" role="tooltip" id="tip-4">Mute alerts</span>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="badges" aria-labelledby="badges-h">
+      <div class="section-head"><h2 id="badges-h">Badges, pills &amp; tags</h2><span class="pill tone-teal">New</span></div>
+      <p class="section-lede">Tints: the colour at 15% under text in the full colour, or 10% for purple. Round pills for status, squarer tags for labels. Each takes a variant, or your own hex colours.</p>
+      <div class="panel demo-stack">
+        <div>
+          <p class="demo-label">Status pills</p>
+          <div class="demo-row">
+            <span class="pill pill--dot tone-success">Healthy</span>
+            <span class="pill pill--dot tone-info">Deploying</span>
+            <span class="pill pill--dot tone-warning">Degraded</span>
+            <span class="pill pill--dot tone-alert">Failing</span>
+            <span class="pill pill--dot tone-muted">Paused</span>
+          </div>
+        </div>
+        <div>
+          <p class="demo-label">Tags</p>
+          <div class="demo-row">
+            <span class="chip tone-cyan">prod</span>
+            <span class="chip tone-teal">us-east</span>
+            <span class="chip tone-periwinkle">staging</span>
+            <span class="chip tone-orange">canary</span>
+            <span class="chip tone-lavender">batch</span>
+            <span class="chip tone-amber">critical</span>
+            <span class="chip tone-rose">beta</span>
+          </div>
+        </div>
+        <div>
+          <p class="demo-label">Every neon</p>
+          <div class="demo-row">
+            <span class="chip tone-cyan">cyan</span>
+            <span class="chip tone-teal">teal</span>
+            <span class="chip tone-jade">jade</span>
+            <span class="chip tone-mint">mint</span>
+            <span class="chip tone-lime">lime</span>
+            <span class="chip tone-amber">amber</span>
+            <span class="chip tone-gold">gold</span>
+            <span class="chip tone-salmon">salmon</span>
+            <span class="chip tone-rose">rose</span>
+            <span class="chip tone-magenta">magenta</span>
+            <span class="chip tone-lavender">lavender</span>
+            <span class="chip tone-periwinkle">periwinkle</span>
+            <span class="chip tone-steel">steel</span>
+            <span class="chip tone-orange">orange</span>
+            <span class="chip tone-accent">purple</span>
+          </div>
+        </div>
+        <div>
+          <p class="demo-label">Custom colours</p>
+          <div class="custom-pills">
+            <figure class="spec"><span class="pill pill--dot" style="--tone: #E0B400">On hold</span><figcaption class="caption">color="#E0B400"</figcaption></figure>
+            <figure class="spec"><span class="pill" style="--pill-fg: #FFFFFF; --pill-bg: #7209B7">Enterprise</span><figcaption class="caption">color="#FFFFFF" background="#7209B7"</figcaption></figure>
+            <figure class="spec"><span class="chip" style="--pill-fg: #1A1824; --pill-bg: #FFD60A">release-week</span><figcaption class="caption">color="#1A1824" background="#FFD60A"</figcaption></figure>
+            <figure class="spec"><span class="chip" style="--tone: #2EC4B6">team-data</span><figcaption class="caption">color="#2EC4B6"</figcaption></figure>
+          </div>
+        </div>
+        <div>
+          <p class="demo-label">Badges</p>
+          <div class="demo-row">
+            <span class="nav-sample">Alerts <span class="count">3</span></span>
+            <button class="icon-button icon-button--bordered" type="button" aria-label="Alerts, 3 unread"><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg><span class="count" aria-hidden="true">3</span></button>
+            <span class="pill tone-accent">Now in public beta</span>
+            <span class="count count--tint">12</span>
+          </div>
+        </div>
+      </div>
+      <div class="props-head"><h3>Props</h3><code>&lt;Pill&gt;</code> and <code>&lt;Tag&gt;</code></div>
+      <dl class="panel props">
+        <div class="prop"><dt><code>variant</code><span class="prop-type">'success' | 'info' | 'warning' | 'alert' | 'muted' | 'accent' | a neon name</span></dt><dd>A predefined colour. <span class="prop-default">Default: 'muted'</span></dd></div>
+        <div class="prop"><dt><code>color</code><span class="prop-type">hex string</span></dt><dd>Custom text colour. On its own, the background becomes this colour at 15%.</dd></div>
+        <div class="prop"><dt><code>background</code><span class="prop-type">hex string</span></dt><dd>Custom background colour, used as given. Set <code>color</code> with it so the text stays readable.</dd></div>
+        <div class="prop"><dt><code>dot</code><span class="prop-type">boolean</span></dt><dd>Pill only: a dot before the text, for status. <span class="prop-default">Default: false</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="section" id="avatars" aria-labelledby="avatars-h">
+      <div class="section-head"><h2 id="avatars-h">Avatars</h2><span class="pill tone-teal">New</span></div>
+      <p class="section-lede">Initials on a neon tint, one colour per person. In a group, a ring in the panel colour separates them instead of a shadow.</p>
+      <div class="panel two-col">
+        <div>
+          <p class="demo-label">Sizes</p>
+          <div class="demo-row">
+            <span class="avatar avatar--sm tone-accent" aria-label="Jordan Lee">JL</span>
+            <span class="avatar tone-accent" aria-label="Jordan Lee">JL</span>
+            <span class="avatar avatar--lg tone-accent" aria-label="Jordan Lee">JL<span class="presence" aria-hidden="true"></span></span>
+            <span class="avatar avatar--xl tone-accent" aria-label="Jordan Lee">JL</span>
+          </div>
+          <div class="person" style="margin-top: 20px">
+            <span class="avatar avatar--lg tone-accent" aria-hidden="true">JL<span class="presence"></span></span>
+            <span class="person-text"><strong>Jordan Lee</strong><span>jordan@orbit.dev · online</span></span>
+          </div>
+        </div>
+        <div>
+          <p class="demo-label">Group</p>
+          <div class="avatar-group" role="group" aria-label="7 people on this project">
+            <span class="avatar tone-accent" aria-hidden="true">JL</span>
+            <span class="avatar tone-teal" aria-hidden="true">PS</span>
+            <span class="avatar tone-amber" aria-hidden="true">SK</span>
+            <span class="avatar tone-rose" aria-hidden="true">AR</span>
+            <span class="avatar avatar--more" aria-hidden="true">+3</span>
+          </div>
+          <div class="avatar-group" style="margin-top: 16px" aria-hidden="true">
+            <span class="avatar avatar--sm tone-cyan">PS</span>
+            <span class="avatar avatar--sm tone-lavender">SK</span>
+            <span class="avatar avatar--sm tone-lime">AR</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="progress" aria-labelledby="progress-h">
+      <div class="section-head"><h2 id="progress-h">Progress &amp; spinner</h2><span class="pill tone-teal">New</span></div>
+      <p class="section-lede">Bars fill with the state colour. With <code>animated</code> set, a change of value slides to the new width; without it the bar jumps straight there. The spinner always turns, more slowly with reduced motion.</p>
+      <div class="panel two-col">
+        <div class="demo-stack" style="gap: 18px">
+          <div class="progress-item">
+            <div class="progress-label"><span>Deploying search-indexer</span><span>62%</span></div>
+            <div class="progress" role="progressbar" aria-label="Deploying search-indexer" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100"><span style="width: 62%"></span></div>
+          </div>
+          <div class="progress-item">
+            <div class="progress-label"><span>api-gateway v2.14.1</span><span>done</span></div>
+            <div class="progress tone-success" role="progressbar" aria-label="api-gateway deploy" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"><span style="width: 100%"></span></div>
+          </div>
+          <div class="progress-item">
+            <div class="progress-label"><span>notifications v0.8.3</span><span>failed at 38%</span></div>
+            <div class="progress tone-alert" role="progressbar" aria-label="notifications deploy" aria-valuenow="38" aria-valuemin="0" aria-valuemax="100"><span style="width: 38%"></span></div>
+          </div>
+        </div>
+        <div class="demo-stack" style="gap: 18px">
+          <div class="demo-row" style="gap: 20px">
+            <span class="spinner" role="status" aria-label="Loading"></span>
+            <span class="spinner spinner--lg" aria-hidden="true"></span>
+            <span class="demo-row muted" style="gap: 10px"><span class="spinner" aria-hidden="true"></span>Loading deployments…</span>
+          </div>
+          <div class="demo-row">
+            <button class="button button--primary" type="button" disabled><span class="spinner" aria-hidden="true"></span>Deploying…</button>
+          </div>
+        </div>
+      </div>
+      <div class="panel progress-steps" data-progress-demo style="margin-top: 16px">
+        <div class="progress-item">
+          <div class="progress-label"><span>animated</span><span data-pct></span></div>
+          <div class="progress" data-animated role="progressbar" aria-label="Animated example" aria-valuemin="0" aria-valuemax="100"><span></span></div>
+        </div>
+        <div class="progress-item">
+          <div class="progress-label"><span>not animated</span><span data-pct></span></div>
+          <div class="progress" role="progressbar" aria-label="Example without animation" aria-valuemin="0" aria-valuemax="100"><span></span></div>
+        </div>
+        <div class="demo-row"><button class="button button--secondary" type="button" data-advance>Next value</button></div>
+      </div>
+      <div class="props-head"><h3>Props</h3><code>&lt;ProgressBar&gt;</code></div>
+      <dl class="panel props">
+        <div class="prop"><dt><code>value</code><span class="prop-type">number</span></dt><dd>How far along, out of <code>max</code>. <span class="prop-default">Required</span></dd></div>
+        <div class="prop"><dt><code>max</code><span class="prop-type">number</span></dt><dd><span class="prop-default">Default: 100</span></dd></div>
+        <div class="prop"><dt><code>animated</code><span class="prop-type">boolean</span></dt><dd>Slides to a new value over about half a second. Off under reduced motion. <span class="prop-default">Default: false</span></dd></div>
+        <div class="prop"><dt><code>variant</code><span class="prop-type">'accent' | 'success' | 'warning' | 'info' | 'alert'</span></dt><dd>The fill colour. <span class="prop-default">Default: 'accent'</span></dd></div>
+        <div class="prop"><dt><code>label</code><span class="prop-type">string</span></dt><dd>Names the bar for screen readers. <span class="prop-default">Required</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="section" id="inputs" aria-labelledby="inputs-h">
+      <div class="section-head"><h2 id="inputs-h">Textarea, search &amp; slider</h2><span class="pill tone-teal">New</span></div>
+      <p class="section-lede">The textarea and search field reuse the text field's .input box; the slider fills with the accent up to its thumb.</p>
+      <div class="panel inputs">
+        <label class="field">
+          <span class="field-label">Release notes</span>
+          <textarea class="input textarea" rows="4">Rolls back the notification batching change that broke health checks in eu-west.</textarea>
+        </label>
+        <label class="field">
+          <span class="field-label">Search</span>
+          <span class="search">
+            <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <input class="input" type="search" placeholder="Search services" autocomplete="off">
+          </span>
+        </label>
+        <div class="field">
+          <div class="range-head"><label class="field-label" for="threshold">Alert when p95 latency is above</label><output class="mono" for="threshold">800 ms</output></div>
+          <input class="range" id="threshold" type="range" min="100" max="2000" step="50" value="800">
+          <div class="range-scale" aria-hidden="true"><span>100</span><span>2000 ms</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="empty" aria-labelledby="empty-h">
+      <div class="section-head"><h2 id="empty-h">Empty state</h2><span class="pill tone-teal">New</span></div>
+      <p class="section-lede">Says what's missing, why, and the one thing to do next.</p>
+      <div class="panel">
+        <div class="empty">
+          <span class="icon-tile tone-accent" aria-hidden="true"><svg class="icon"><use href="#i-inbox"/></svg></span>
+          <h3>No deployments match</h3>
+          <p>Nothing has shipped to eu-west with these filters in the last 14 days. Try a wider range or clear the filters.</p>
+          <div class="demo-row">
+            <button class="button button--secondary" type="button">Clear filters</button>
+            <button class="button button--primary" type="button">New deploy</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="table" aria-labelledby="table-h">
+      <div class="section-head"><h2 id="table-h">Table rows</h2><span class="pill tone-teal">New</span></div>
+      <p class="section-lede">Hairlines between rows, muted 13px headers, and a faint tint on the row under the pointer. On a phone the table scrolls sideways inside its panel.</p>
+      <div class="panel table-panel">
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Recent deployments">
+          <table class="table">
+            <thead>
+              <tr><th scope="col">Service</th><th scope="col">Version</th><th scope="col">Status</th><th scope="col">Tags</th><th scope="col">When</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><a class="row-link" href="#table">api-gateway</a></td><td class="mono">v2.14.1</td><td><span class="pill pill--dot tone-success">Healthy</span></td><td><span class="tags"><span class="chip tone-cyan">prod</span><span class="chip tone-teal">us-east</span></span></td><td>2m ago</td></tr>
+              <tr class="is-hover"><td><a class="row-link" href="#table">search-indexer</a></td><td class="mono">v4.0.0-rc.2</td><td><span class="pill pill--dot tone-info">Deploying</span></td><td><span class="tags"><span class="chip tone-periwinkle">staging</span></span></td><td>just now</td></tr>
+              <tr><td><a class="row-link" href="#table">ingest-worker</a></td><td class="mono">v1.9.0</td><td><span class="pill pill--dot tone-warning">Degraded</span></td><td><span class="tags"><span class="chip tone-orange">canary</span><span class="chip tone-lavender">batch</span></span></td><td>18m ago</td></tr>
+              <tr><td><a class="row-link" href="#table">billing-service</a></td><td class="mono">v3.2.7</td><td><span class="pill pill--dot tone-success">Healthy</span></td><td><span class="tags"><span class="chip tone-cyan">prod</span><span class="chip tone-amber">critical</span></span></td><td>1h ago</td></tr>
+              <tr><td><a class="row-link" href="#table">notifications</a></td><td class="mono">v0.8.3</td><td><span class="pill pill--dot tone-error">Failing</span></td><td><span class="tags"><span class="chip tone-rose">beta</span></span></td><td>1h ago</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p class="table-note">The search-indexer row is shown in its hover state.</p>
+    </section>
+  </main>
+</div>
+
+<dialog class="modal" id="dialog-confirm" aria-labelledby="dc-title">
+  <form class="modal-body" method="dialog">
+    <div class="modal-head"><h2 class="modal-title" id="dc-title">Deploy api-gateway v2.14.2?</h2></div>
+    <div class="modal-content"><p>It rolls out to us-east first, then to every other region over about ten minutes. You can roll back at any time.</p></div>
+    <div class="modal-actions">
+      <button class="button button--secondary" value="cancel">Cancel</button>
+      <button class="button button--primary" value="confirm">Deploy</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="modal" id="dialog-delete" aria-labelledby="dd-title">
+  <form class="modal-body" method="dialog">
+    <div class="modal-head">
+      <span class="icon-tile tone-alert" aria-hidden="true"><svg class="icon"><use href="#i-trash"/></svg></span>
+      <h2 class="modal-title" id="dd-title">Delete billing-service?</h2>
+    </div>
+    <div class="modal-content"><p>This removes the service, its 3 environments and its deploy history. It can't be undone.</p></div>
+    <div class="modal-actions">
+      <button class="button button--secondary" value="cancel" autofocus>Cancel</button>
+      <button class="button button--danger" value="delete">Delete service</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="modal" id="dialog-done" aria-labelledby="dn-title">
+  <form class="modal-body" method="dialog">
+    <div class="modal-head">
+      <span class="icon-tile tone-success" aria-hidden="true"><svg class="icon"><use href="#i-success"/></svg></span>
+      <h2 class="modal-title" id="dn-title">api-gateway v2.14.2 is live</h2>
+    </div>
+    <div class="modal-content"><p>It reached every region in 9 minutes, and health checks are passing everywhere.</p></div>
+    <div class="modal-actions">
+      <button class="button button--primary" value="ok">OK</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="modal popover" id="popover-filter" aria-labelledby="pf-title">
+  <form class="popover-inner" method="dialog">
+    <div class="grabber" aria-hidden="true"></div>
+    <div class="popover-head">
+      <h2 class="modal-title" id="pf-title">Filter deployments</h2>
+      <button class="icon-button" value="close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="popover-body">
+      <fieldset class="checks">
+        <legend class="field-label">Status</legend>
+        <label class="check"><input class="sr-input" type="checkbox" checked><span class="box" aria-hidden="true"><svg class="icon i-on"><use href="#i-check"/></svg><svg class="icon i-mixed"><use href="#i-dash"/></svg></span>Healthy<span class="state"><span class="pill pill--dot tone-success">2</span></span></label>
+        <label class="check"><input class="sr-input" type="checkbox" checked><span class="box" aria-hidden="true"><svg class="icon i-on"><use href="#i-check"/></svg><svg class="icon i-mixed"><use href="#i-dash"/></svg></span>Deploying<span class="state"><span class="pill pill--dot tone-info">1</span></span></label>
+        <label class="check"><input class="sr-input" type="checkbox" checked><span class="box" aria-hidden="true"><svg class="icon i-on"><use href="#i-check"/></svg><svg class="icon i-mixed"><use href="#i-dash"/></svg></span>Degraded<span class="state"><span class="pill pill--dot tone-warning">1</span></span></label>
+        <label class="check"><input class="sr-input" type="checkbox" checked><span class="box" aria-hidden="true"><svg class="icon i-on"><use href="#i-check"/></svg><svg class="icon i-mixed"><use href="#i-dash"/></svg></span>Failing<span class="state"><span class="pill pill--dot tone-alert">1</span></span></label>
+      </fieldset>
+      <fieldset class="segmented">
+        <legend class="field-label">Time range</legend>
+        <div class="segmented-track">
+          <span class="segmented-thumb" aria-hidden="true"></span>
+          <label><input class="sr-input" type="radio" name="popover-range"><span>1h</span></label>
+          <label><input class="sr-input" type="radio" name="popover-range" checked><span>24h</span></label>
+          <label><input class="sr-input" type="radio" name="popover-range"><span>7d</span></label>
+          <label><input class="sr-input" type="radio" name="popover-range"><span>14d</span></label>
+        </div>
+      </fieldset>
+    </div>
+    <div class="popover-foot">
+      <button class="button button--secondary" type="reset">Reset</button>
+      <button class="button button--primary" value="apply">Show 5 results</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast-region" role="status" aria-live="polite"></div>
+
+<script data-kit="theme-picker.js">
+(() => {
+  const storageKey = 'theme'
+  const root = document.documentElement
+  const themes = ['auto', 'light', 'dark']
+  const titles = { auto: 'Auto', light: 'Light', dark: 'Dark' }
+  const steps = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }
+  const shapes = {
+    auto: '<circle cx="12" cy="12" r="8" /><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none" />',
+    light: '<circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />',
+    dark: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />',
+    close: '<path d="M6 6l12 12M18 6L6 18" />',
+  }
+  const icon = (name, attributes = '') =>
+    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${attributes}>${shapes[name]}</svg>`
+
+  const currentTheme = () => (root.dataset.theme === 'light' || root.dataset.theme === 'dark' ? root.dataset.theme : 'auto')
+
+  function applyTheme(theme) {
+    const explicit = theme === 'light' || theme === 'dark'
+    if (explicit) root.dataset.theme = theme
+    else delete root.dataset.theme
+    try {
+      if (explicit) localStorage.setItem(storageKey, theme)
+      else localStorage.removeItem(storageKey)
+    } catch {}
+  }
+
+  const pickers = []
+
+  function mount(host, index) {
+    const optionsId = index === 0 ? 'theme-options' : `theme-options-${index + 1}`
+    host.removeAttribute('data-theme-picker')
+    host.className = 'theme-picker'
+    host.innerHTML = `
+      <button class="theme-picker-trigger" type="button" aria-expanded="false" aria-controls="${optionsId}">
+        <span class="theme-picker-icons">${[...themes, 'close'].map((name) => icon(name, ` data-icon="${name}"`)).join('')}</span>
+      </button>
+      <div class="theme-picker-options" id="${optionsId}" role="group" aria-label="Theme" inert>
+        ${themes.map((value) => `<button class="theme-picker-option" type="button" value="${value}" title="${titles[value]}">${icon(value)}<span class="visually-hidden">${titles[value]}</span></button>`).join('')}
+      </div>`
+    const trigger = host.querySelector('.theme-picker-trigger')
+    const panel = host.querySelector('.theme-picker-options')
+    let open = false
+    let closeTimer = 0
+
+    function render() {
+      const theme = currentTheme()
+      trigger.setAttribute('aria-label', `Theme: ${titles[theme]}`)
+      for (const option of panel.children) option.setAttribute('aria-pressed', String(option.value === theme))
+    }
+
+    function show(next, { returnFocus = false } = {}) {
+      clearTimeout(closeTimer)
+      open = next
+      if (open) host.dataset.open = 'true'
+      else delete host.dataset.open
+      trigger.setAttribute('aria-expanded', String(open))
+      panel.inert = !open
+      if (open) {
+        panel.querySelector('[aria-pressed="true"]')?.focus()
+        document.addEventListener('pointerdown', closeOnPointerOutside)
+      } else {
+        document.removeEventListener('pointerdown', closeOnPointerOutside)
+        if (returnFocus) trigger.focus()
+      }
+    }
+
+    function closeOnPointerOutside(event) {
+      if (!host.contains(event.target)) show(false)
+    }
+
+    trigger.addEventListener('click', () => show(!open))
+    panel.addEventListener('click', (event) => {
+      const option = event.target.closest('.theme-picker-option')
+      if (!option) return
+      applyTheme(option.value)
+      pickers.forEach((picker) => picker.render())
+      closeTimer = window.setTimeout(() => show(false, { returnFocus: true }), 200)
+    })
+    host.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && open) return show(false, { returnFocus: true })
+      const step = steps[event.key]
+      const options = [...panel.children]
+      const index = options.indexOf(document.activeElement)
+      if (step === undefined || index === -1) return
+      event.preventDefault()
+      options[(index + step + options.length) % options.length].focus()
+    })
+    host.addEventListener('focusout', (event) => {
+      if (event.relatedTarget !== null && !host.contains(event.relatedTarget)) show(false)
+    })
+
+    render()
+    pickers.push({ render })
+  }
+
+  document.querySelectorAll('[data-theme-picker]').forEach(mount)
+})()
+</script>
+<script>
+  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)]
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+  const svg = (name, cls = 'icon') => `<svg class="${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`
+  const settle = (el) => Promise.all(
+    el.getAnimations({ subtree: true })
+      .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+      .map((a) => a.finished),
+  ).catch(() => {})
+  const hideAnimated = (el) => {
+    if (el.hidden || el.hasAttribute('data-closing')) return
+    el.setAttribute('data-closing', '')
+    settle(el).then(() => {
+      if (!el.hasAttribute('data-closing')) return
+      el.removeAttribute('data-closing')
+      el.hidden = true
+    })
+  }
+  const show = (el) => { el.removeAttribute('data-closing'); el.hidden = false }
+  const step = (items, key) => {
+    const i = items.indexOf(document.activeElement)
+    const next = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: items.length - 1 }[key]
+    if (next === undefined) return false
+    items[(next + items.length) % items.length].focus()
+    return true
+  }
+
+  for (const preview of $$('[data-preview]')) {
+    const copy = document.getElementById(preview.dataset.preview).firstElementChild.cloneNode(true)
+    for (const el of $$('[id], [name], [autofocus]', copy)) el.removeAttribute('id'), el.removeAttribute('name'), el.removeAttribute('autofocus')
+    preview.append(copy)
+  }
+  for (const box of $$('[data-indeterminate]')) box.indeterminate = true
+
+  let selectCount = 0
+  function mountSelect(host, props) {
+    const p = {
+      value: props.multiple ? [] : null,
+      multiple: false,
+      searchable: false,
+      creatable: false,
+      onCreate: (label) => ({ value: label, label }),
+      renderOption: (option) => esc(option.label),
+      placeholder: 'Choose…',
+      emptyMessage: 'No matches',
+      disabled: false,
+      ...props,
+    }
+    const typing = p.searchable || p.creatable
+    const id = `select-${++selectCount}`
+    const options = [...p.options]
+    let value = p.multiple ? [...p.value] : p.value
+    let query = ''
+    let rows = []
+    let active = -1
+
+    const attrs = `id="${id}" role="combobox" aria-expanded="false" aria-controls="${id}-list"${p.disabled ? ' disabled' : ''}`
+    host.classList.add('select')
+    host.innerHTML = `
+      <label class="field-label" for="${id}">${esc(p.label)}</label>
+      <div class="select-box${p.multiple ? ' select-box--multiple' : ''}${p.disabled ? ' is-disabled' : ''}">
+        ${typing
+          ? `<input class="select-control" type="text" ${attrs} aria-autocomplete="list" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">`
+          : `<button class="select-control" type="button" ${attrs} aria-haspopup="listbox"></button>`}
+        ${svg('chevron')}
+      </div>
+      <ul class="dropdown" id="${id}-list" role="listbox" tabindex="-1" aria-label="${esc(p.label)}"${p.multiple ? ' aria-multiselectable="true"' : ''} hidden></ul>`
+    const box = host.querySelector('.select-box')
+    const control = host.querySelector('.select-control')
+    const list = host.querySelector('.dropdown')
+
+    const find = (v) => options.find((o) => o.value === v)
+    const isSelected = (option) => (p.multiple ? value.includes(option.value) : value === option.value)
+    const isOpen = () => !list.hidden && !list.hasAttribute('data-closing')
+    const optionEls = () => $$('[role=option]', list)
+    const emit = () => p.onChange?.(p.multiple ? [...value] : value)
+
+    const renderValue = () => {
+      for (const chip of $$('.select-chip', box)) chip.remove()
+      if (p.multiple) {
+        control.insertAdjacentHTML('beforebegin', value.map((v) => {
+          const label = esc(find(v)?.label ?? v)
+          return `<span class="select-chip" data-value="${esc(v)}">${label}<button class="select-chip-remove" type="button" tabindex="-1" aria-label="Remove ${label}">${svg('x')}</button></span>`
+        }).join(''))
+      }
+      const label = p.multiple ? '' : find(value)?.label ?? ''
+      if (typing) {
+        control.placeholder = p.multiple && value.length ? '' : p.placeholder
+        if (!p.multiple) control.value = label
+      } else if (label) {
+        control.textContent = label
+      } else {
+        control.innerHTML = p.multiple && value.length ? '' : `<span class="select-placeholder">${esc(p.placeholder)}</span>`
+      }
+    }
+
+    const renderList = () => {
+      const q = query.trim().toLowerCase()
+      rows = options.filter((o) => o.label.toLowerCase().includes(q)).map((option) => ({ option }))
+      if (p.creatable && q && !options.some((o) => o.label.toLowerCase() === q)) rows.push({ create: query.trim() })
+      list.innerHTML = rows.map((row, i) => row.option
+        ? `<li class="listbox-option" id="${id}-${i}" role="option" aria-selected="${isSelected(row.option)}">${p.renderOption(row.option, { selected: isSelected(row.option) })}${svg('check', 'icon check-mark')}</li>`
+        : `<li class="listbox-option listbox-create" id="${id}-${i}" role="option" aria-selected="false">${svg('plus')}Add “${esc(row.create)}”</li>`,
+      ).join('') || `<li class="listbox-empty" role="presentation">${esc(p.emptyMessage)}</li>`
+    }
+
+    const setActive = (i, scroll = true) => {
+      active = rows.length ? Math.max(0, Math.min(i, rows.length - 1)) : -1
+      const els = optionEls()
+      els.forEach((el, j) => el.toggleAttribute('data-active', j === active))
+      const el = els[active]
+      if (!el) return control.removeAttribute('aria-activedescendant')
+      control.setAttribute('aria-activedescendant', el.id)
+      if (!scroll) return
+      if (el.offsetTop < list.scrollTop) list.scrollTop = el.offsetTop - 6
+      else if (el.offsetTop + el.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = el.offsetTop + el.offsetHeight - list.clientHeight + 6
+    }
+
+    const reveal = () => {
+      if (isOpen()) return
+      show(list)
+      control.setAttribute('aria-expanded', 'true')
+    }
+    const open = () => {
+      if (p.disabled || isOpen()) return
+      query = ''
+      renderList()
+      reveal()
+      const selected = rows.findIndex((row) => isSelected(row.option))
+      setActive(selected === -1 ? 0 : selected)
+      if (typing && !p.multiple) control.select()
+    }
+    const close = () => {
+      if (!isOpen()) return
+      control.setAttribute('aria-expanded', 'false')
+      control.removeAttribute('aria-activedescendant')
+      hideAnimated(list)
+      query = ''
+      if (typing) control.value = p.multiple ? '' : find(value)?.label ?? ''
+      fit()
+    }
+
+    const pick = (row) => {
+      let option = row.option
+      if (!option) {
+        const created = p.onCreate(row.create)
+        option = find(created.value) ?? created
+        if (option === created) options.push(created)
+      }
+      if (p.multiple) {
+        value = value.includes(option.value) ? value.filter((v) => v !== option.value) : [...value, option.value]
+        query = ''
+        if (typing) control.value = ''
+        fit()
+        renderValue()
+        renderList()
+        setActive(rows.findIndex((r) => r.option === option))
+      } else {
+        value = option.value
+        renderValue()
+        close()
+      }
+      emit()
+    }
+    const remove = (v) => {
+      value = value.filter((x) => x !== v)
+      renderValue()
+      if (isOpen()) { renderList(); setActive(active) }
+      emit()
+    }
+
+    box.addEventListener('mousedown', (e) => { if (!(typing && e.target === control)) e.preventDefault() })
+    list.addEventListener('mousedown', (e) => e.preventDefault())
+    box.addEventListener('click', (e) => {
+      if (p.disabled) return
+      const chip = e.target.closest('.select-chip-remove')
+      control.focus()
+      if (chip) remove(chip.parentElement.dataset.value)
+      else if (typing) open()
+      else isOpen() ? close() : open()
+    })
+    const fit = () => control.style.setProperty('--typed', control.value.length)
+    control.addEventListener('input', () => {
+      query = control.value
+      fit()
+      renderList()
+      reveal()
+      setActive(0)
+    })
+    control.addEventListener('keydown', (e) => {
+      const { key } = e
+      if (key === 'ArrowDown' || key === 'ArrowUp') {
+        e.preventDefault()
+        if (!isOpen()) return open()
+        if (rows.length) setActive((active + (key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length)
+      } else if ((key === 'Home' || key === 'End') && !typing && isOpen()) {
+        e.preventDefault()
+        setActive(key === 'Home' ? 0 : rows.length - 1)
+      } else if (key === 'Enter' || (key === ' ' && !typing)) {
+        e.preventDefault()
+        if (!isOpen()) open()
+        else if (rows[active]) pick(rows[active])
+      } else if (key === 'Escape' && isOpen()) {
+        e.preventDefault()
+        close()
+      } else if (key === 'Backspace' && p.multiple && value.length && !(typing && control.value)) {
+        e.preventDefault()
+        remove(value.at(-1))
+      }
+    })
+    control.addEventListener('keyup', (e) => { if (e.key === ' ' && !typing) e.preventDefault() })
+    list.addEventListener('pointermove', (e) => {
+      const i = optionEls().indexOf(e.target.closest('[role=option]'))
+      if (i !== -1 && i !== active) setActive(i, false)
+    })
+    list.addEventListener('click', (e) => {
+      const i = optionEls().indexOf(e.target.closest('[role=option]'))
+      if (i !== -1) pick(rows[i])
+    })
+    host.addEventListener('focusout', (e) => { if (!host.contains(e.relatedTarget)) close() })
+    document.addEventListener('pointerdown', (e) => { if (!host.contains(e.target)) close() })
+
+    renderValue()
+  }
+
+  const regions = ['us-east', 'us-west', 'eu-west', 'eu-central', 'ap-south', 'ap-northeast', 'sa-east', 'ca-central'].map((r) => ({ value: r, label: r }))
+  const services = [
+    { value: 'api-gateway', label: 'api-gateway', version: 'v2.14.1', tone: 'success' },
+    { value: 'search-indexer', label: 'search-indexer', version: 'v4.0.0-rc.2', tone: 'info' },
+    { value: 'ingest-worker', label: 'ingest-worker', version: 'v1.9.0', tone: 'warning' },
+    { value: 'billing-service', label: 'billing-service', version: 'v3.2.7', tone: 'success' },
+    { value: 'notifications', label: 'notifications', version: 'v0.8.3', tone: 'alert' },
+  ]
+  const tags = [['prod', 'cyan'], ['staging', 'periwinkle'], ['canary', 'orange'], ['batch', 'lavender'], ['critical', 'amber'], ['beta', 'rose']]
+    .map(([label, tone]) => ({ value: label, label, tone }))
+  const readout = (name) => (v) => { document.querySelector(`[data-readout="${name}"]`).textContent = `value: ${JSON.stringify(v)}` }
+  const selects = {
+    region: { label: 'Region', options: regions.slice(0, 5), value: 'us-east' },
+    service: {
+      label: 'Service',
+      options: services,
+      searchable: true,
+      placeholder: 'Search services',
+      renderOption: (o) => `<span class="option-dot tone-${o.tone}" aria-hidden="true"></span>${esc(o.label)}<small>${esc(o.version)}</small>`,
+    },
+    regions: { label: 'Regions', options: regions, value: ['us-east', 'eu-west'], multiple: true, searchable: true, placeholder: 'Add a region' },
+    tags: {
+      label: 'Tags',
+      options: tags,
+      value: ['prod', 'canary'],
+      multiple: true,
+      creatable: true,
+      placeholder: 'Add a tag',
+      onCreate: (label) => ({ value: label.toLowerCase().replace(/\s+/g, '-'), label: label.toLowerCase().replace(/\s+/g, '-'), tone: 'steel' }),
+      renderOption: (o) => `<span class="chip tone-${o.tone}">${esc(o.label)}</span>`,
+    },
+  }
+  for (const host of $$('[data-select]')) {
+    const name = host.dataset.select
+    const onChange = readout(name)
+    mountSelect(host, { ...selects[name], onChange })
+    onChange(selects[name].value ?? null)
+  }
+
+  for (const anchor of $$('[data-menu]')) {
+    const trigger = anchor.querySelector('[aria-haspopup]')
+    const menu = anchor.querySelector('[role=menu]')
+    const items = $$('[role=menuitem]', menu)
+    const isOpen = () => !menu.hidden && !menu.hasAttribute('data-closing')
+    const open = (index = 0) => {
+      show(menu)
+      trigger.setAttribute('aria-expanded', 'true')
+      items.at(index).focus()
+    }
+    const close = (refocus) => {
+      if (!isOpen()) return
+      trigger.setAttribute('aria-expanded', 'false')
+      hideAnimated(menu)
+      if (refocus) trigger.focus()
+    }
+    trigger.addEventListener('mousedown', (e) => e.preventDefault())
+    trigger.addEventListener('click', () => (isOpen() ? close(true) : open()))
+    trigger.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
+      e.preventDefault()
+      open(e.key === 'ArrowDown' ? 0 : -1)
+    })
+    menu.addEventListener('keydown', (e) => {
+      if (step(items, e.key)) e.preventDefault()
+      else if (e.key === 'Escape') { e.preventDefault(); close(true) }
+      else if (e.key === 'Tab') close()
+    })
+    menu.addEventListener('click', (e) => { if (e.target.closest('[role=menuitem]')) close(true) })
+    anchor.addEventListener('focusout', (e) => { if (!anchor.contains(e.relatedTarget)) close() })
+    document.addEventListener('pointerdown', (e) => { if (!anchor.contains(e.target)) close() })
+  }
+
+  for (const list of $$('[role=tablist]')) {
+    const tabs = $$('[role=tab]', list)
+    const indicator = document.createElement('span')
+    indicator.className = 'tab-indicator'
+    indicator.setAttribute('aria-hidden', 'true')
+    list.append(indicator)
+    const place = (animate) => {
+      const tab = tabs.find((t) => t.getAttribute('aria-selected') === 'true')
+      if (!animate) indicator.style.transition = 'none'
+      indicator.style.width = `${tab.offsetWidth}px`
+      indicator.style.translate = `${tab.offsetLeft}px 0`
+      if (!animate) { indicator.offsetWidth; indicator.style.transition = '' }
+    }
+    const select = (tab) => {
+      for (const t of tabs) {
+        const on = t === tab
+        t.setAttribute('aria-selected', String(on))
+        t.tabIndex = on ? 0 : -1
+        document.getElementById(t.getAttribute('aria-controls')).hidden = !on
+      }
+      place(true)
+    }
+    list.addEventListener('click', (e) => { const t = e.target.closest('[role=tab]'); if (t) select(t) })
+    list.addEventListener('keydown', (e) => {
+      const i = tabs.indexOf(document.activeElement)
+      const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key]
+      if (next === undefined) return
+      e.preventDefault()
+      const tab = tabs[(next + tabs.length) % tabs.length]
+      select(tab)
+      tab.focus()
+    })
+    const resize = new ResizeObserver(() => place(false))
+    for (const el of [list, ...tabs]) resize.observe(el)
+  }
+
+  for (const button of $$('[data-dialog]')) {
+    button.addEventListener('click', () => {
+      const dialog = document.getElementById(button.dataset.dialog)
+      dialog.removeAttribute('data-closing')
+      dialog.showModal()
+    })
+  }
+  for (const dialog of $$('dialog')) {
+    const close = async (value) => {
+      if (!dialog.open || dialog.hasAttribute('data-closing')) return
+      dialog.setAttribute('data-closing', '')
+      await settle(dialog)
+      dialog.removeAttribute('data-closing')
+      dialog.close(value)
+    }
+    dialog.addEventListener('cancel', (e) => { e.preventDefault(); close() })
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) close() })
+    dialog.addEventListener('submit', (e) => { e.preventDefault(); close(e.submitter?.value) })
+  }
+
+  const region = document.querySelector('.toast-region')
+  const toastIcons = { info: 'info', warning: 'warning', success: 'success', alert: 'error' }
+  const toastHtml = ({ message, variant, action, icon }) => {
+    const name = icon === undefined ? toastIcons[variant] : icon
+    return `<div class="toast${variant ? ` toast--${variant}` : ''}">${name ? svg(name) : ''}<span>${esc(message)}</span>${action ? `<button class="toast-action" type="button">${esc(action.label)}</button>` : ''}</div>`
+  }
+  const dismiss = (toast) => {
+    if (!toast.isConnected || toast.hasAttribute('data-closing')) return
+    toast.setAttribute('data-closing', '')
+    settle(toast).then(() => toast.remove())
+  }
+  let toastTimer = 0
+  function showToast(props) {
+    const { duration = 4000, action } = props
+    region.replaceChildren()
+    region.insertAdjacentHTML('beforeend', toastHtml(props))
+    const toast = region.lastElementChild
+    toast.querySelector('.toast-action')?.addEventListener('click', () => { action.onClick?.(); dismiss(toast) })
+    clearTimeout(toastTimer)
+    toastTimer = setTimeout(() => dismiss(toast), duration)
+  }
+  const toastExamples = [
+    ['Plain', { message: 'Version copied', icon: 'copy' }],
+    ['Info', { message: 'Deploying search-indexer to staging', variant: 'info' }],
+    ['Warning', { message: 'ingest-worker is responding slowly', variant: 'warning' }],
+    ['Success', { message: 'Alert acknowledged', variant: 'success', action: { label: 'Undo' } }],
+    ['Alert', { message: 'notifications failed to deploy', variant: 'alert', action: { label: 'Retry' } }],
+  ]
+  for (const examples of $$('[data-toast-examples]')) examples.innerHTML = toastExamples.map(([, props]) => toastHtml(props)).join('')
+  for (const row of $$('[data-toast-buttons]')) {
+    for (const [label, props] of toastExamples) {
+      const button = document.createElement('button')
+      button.className = 'button button--secondary'
+      button.type = 'button'
+      button.textContent = label
+      button.addEventListener('click', () => showToast(props))
+      row.append(button)
+    }
+  }
+
+  for (const demo of $$('[data-progress-demo]')) {
+    const values = [20, 50, 80, 100, 0]
+    let i = 0
+    const set = (v) => {
+      for (const bar of $$('.progress', demo)) {
+        bar.firstElementChild.style.width = `${v}%`
+        bar.setAttribute('aria-valuenow', v)
+        bar.closest('.progress-item').querySelector('[data-pct]').textContent = `${v}%`
+      }
+    }
+    set(values[0])
+    demo.querySelector('[data-advance]').addEventListener('click', () => set(values[(i = (i + 1) % values.length)]))
+  }
+
+  for (const range of $$('.range')) {
+    const output = document.querySelector(`output[for="${range.id}"]`)
+    const update = () => {
+      range.style.setProperty('--fill', `${((range.value - range.min) / (range.max - range.min)) * 100}%`)
+      output.textContent = `${range.value} ms`
+    }
+    range.addEventListener('input', update)
+    update()
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') for (const tip of $$('.tip-wrap:hover, .tip-wrap:focus-within')) tip.dataset.dismissed = ''
+  })
+  for (const tip of $$('.tip-wrap')) {
+    tip.addEventListener('pointerleave', () => delete tip.dataset.dismissed)
+    tip.addEventListener('focusout', () => delete tip.dataset.dismissed)
+  }
+
+  const tocLinks = new Map($$('.toc a').map((a) => [a.hash.slice(1), a]))
+  const sections = $$('main section[id]')
+  const spy = () => {
+    let current = sections.findLast((s) => s.getBoundingClientRect().top <= innerHeight * 0.2)
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) {
+      current = sections.find((s) => '#' + s.id === location.hash && s.getBoundingClientRect().top >= 0) || sections.at(-1)
+    }
+    for (const [id, a] of tocLinks) id === current?.id ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current')
+  }
+  addEventListener('scroll', spy, { passive: true })
+  addEventListener('hashchange', spy)
+  spy()
+</script>
+</body>
+</html>

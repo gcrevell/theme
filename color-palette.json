@@ -1,71 +1,75 @@
 {
   "$meta": {
-    "source": "theme-satellite-2.19.0.vsix — \"Satellite Nebula\" variant",
-    "description": "Semantic color palette extracted from the VS Code theme's raw hex values, deduplicated and named by role rather than by UI widget. Intended as a portable base for applying the same look to other, unrelated designs.",
-    "character": "Dark violet ground with a purple primary accent, a warm orange secondary accent kept from the original theme, and a spread of saturated neon hues (cyan, teal, mint, lavender, amber, rose) used for variety/data-viz."
+    "source": "theme-satellite-2.19.0.vsix — \"Satellite Nebula\" variant, for the text, accent, state and syntax colours' dark values. The grey surfaces, the borders and the light values were added for the example pages, to match Pupload's web pages.",
+    "description": "Semantic color palette, named by role rather than by UI widget, and the source of truth for the design language's colours. Each color has a dark and a light value. kit/tokens.css holds the same colors as CSS custom properties.",
+    "character": "Neutral grey surfaces in light and dark, with a purple primary accent, a warm orange secondary accent kept from the original theme, and a spread of saturated neon hues (cyan, teal, lime, lavender, amber, rose) used for variety/data-viz."
   },
 
   "surface": {
-    "void":     { "hex": "#05020A", "use": "deepest background — outer chrome, borders-of-borders, shadow tint" },
-    "base":     { "hex": "#0F0719", "use": "primary app/page background" },
-    "canvas":   { "hex": "#16142D", "use": "main content surface (e.g. editor/card body)" },
-    "raised":   { "hex": "#24203E", "use": "raised surface — hover states, secondary buttons, panels" },
-    "elevated": { "hex": "#322B4D", "use": "highest elevation — active/selected surface, tooltips, popovers" }
+    "page":   { "dark": "#1C1C1F", "light": "#F2F2F4", "use": "page background" },
+    "panel":  { "dark": "#252529", "light": "#FFFFFF", "use": "cards, panels, sheets and dialogs — the main content surface" },
+    "raised": { "dark": "#2E2E33", "light": "#E9E9ED", "use": "a step above a panel — hover and selected states, disabled filled buttons in dark mode" },
+    "sunken": { "dark": "#1C1C1F", "light": "#F7F7F9", "use": "text field background" }
   },
 
   "border": {
-    "default": { "hex": "#373351", "use": "standard component border / divider" },
-    "subtle":  { "hex": "#4F4C66", "use": "low-contrast structural lines (indent guides, whitespace glyphs)" },
-    "muted":   { "hex": "#605B7F", "use": "separators, disabled borders, secondary dividers" }
+    "default": { "dark": "#3A3A41", "light": "#D9D8DF", "use": "edges of cards and panels, dividers" },
+    "muted":   { "dark": "#5E5E68", "light": "#A9A7B6", "use": "higher-contrast borders — text fields, hovered outlines" }
   },
 
   "text": {
-    "primary":   { "hex": "#EEEDF9", "use": "main body/heading text" },
-    "secondary": { "hex": "#BAB8CC", "use": "secondary text, descriptions, captions" },
-    "muted":     { "hex": "#8E87B0", "use": "disabled/placeholder text, low-emphasis labels" },
-    "onAccent":  { "hex": "#EEEDF9", "use": "text/icons placed on top of accent-filled surfaces" }
+    "primary":   { "dark": "#EEEDF9", "light": "#1A1824", "use": "main body/heading text" },
+    "secondary": { "dark": "#BAB8CC", "light": "#4A4759", "use": "secondary text, descriptions, captions" },
+    "muted":     { "dark": "#8E87B0", "light": "#6B6880", "use": "disabled/placeholder text, low-emphasis labels" },
+    "onAccent":  { "dark": "#EEEDF9", "light": "#EEEDF9", "use": "text/icons placed on top of accent-filled surfaces" }
   },
 
   "accent": {
-    "primary":     { "hex": "#AE50FE", "use": "primary brand accent — links, focus rings, active states, cursor" },
-    "primaryDeep": { "hex": "#7209B7", "use": "primary accent, deep/low-luminance variant — filled button backgrounds, badges" },
-    "secondary":   { "hex": "#FF580C", "use": "secondary warm accent (kept from the original orange theme) — numeric/constant emphasis, debug states" }
+    "primary":      { "dark": "#AE50FE", "light": "#7209B7", "use": "primary brand accent — links, focus rings, active states, outlined buttons" },
+    "primaryDeep":  { "dark": "#7209B7", "light": "#7209B7", "use": "primary accent, deep/low-luminance variant — filled button backgrounds, badges" },
+    "primaryHover": { "dark": "#AE50FE", "light": "#AE50FE", "use": "a filled primary button on hover" },
+    "secondary":    { "dark": "#FF580C", "light": "#B53C07", "use": "secondary warm accent (kept from the original orange theme) — numeric/constant emphasis, debug states" }
   },
 
   "state": {
-    "error":        { "hex": "#FF525A", "use": "error text/icons/borders" },
-    "errorAlt":     { "hex": "#FF6A6C", "use": "error fill variant (e.g. diff removals)" },
-    "warning":      { "hex": "#FCB100", "use": "warning text/icons/borders" },
-    "warningAlt":   { "hex": "#FABD00", "use": "warning fill variant (e.g. diff modified)" },
-    "info":         { "hex": "#86B1FF", "use": "informational text/icons/borders" },
-    "infoAlt":      { "hex": "#78A1FF", "use": "informational fill variant" },
-    "success":      { "hex": "#00DD8B", "use": "success text/icons/borders" },
-    "successAlt":   { "hex": "#00CE82", "use": "success fill variant (e.g. new/untracked)" }
+    "error":        { "dark": "#FF525A", "light": "#C62839", "use": "error text/icons/borders" },
+    "errorAlt":     { "dark": "#FF6A6C", "light": "#E65358", "use": "error fill variant (e.g. diff removals)" },
+    "warning":      { "dark": "#FCB100", "light": "#8F4F00", "use": "warning text/icons/borders" },
+    "warningAlt":   { "dark": "#FABD00", "light": "#AA7F01", "use": "warning fill variant (e.g. diff modified)" },
+    "info":         { "dark": "#86B1FF", "light": "#2A5FC4", "use": "informational text/icons/borders" },
+    "infoAlt":      { "dark": "#78A1FF", "light": "#5D83DF", "use": "informational fill variant" },
+    "success":      { "dark": "#00DD8B", "light": "#1B7A36", "use": "success text/icons/borders" },
+    "successAlt":   { "dark": "#00CE82", "light": "#039960", "use": "success fill variant (e.g. new/untracked)" }
   },
 
   "syntax": {
-    "cyan":     { "hex": "#00DDF4", "use": "functions/methods, links — bright, high-energy accent" },
-    "teal":     { "hex": "#06BBA1", "use": "types/classes/interfaces — cooler structural accent" },
-    "mint":     { "hex": "#76FFB7", "use": "strings, success-adjacent highlights" },
-    "lavender": { "hex": "#C896FF", "use": "variables/properties — soft purple accent" },
-    "amber":    { "hex": "#FFCB36", "use": "keywords, emphasis, star ratings" },
-    "rose":     { "hex": "#EC6B85", "use": "namespaces/tags — warm pink accent" },
-    "lime":     { "hex": "#C3FF90", "use": "regex/quotes — sharp yellow-green accent" },
-    "steel":    { "hex": "#91BFD1", "use": "punctuation/operators — quiet cool accent" },
-    "magenta":  { "hex": "#FF59E4", "use": "decorative rainbow accent (bracket pairing, charts)" },
-    "gold":     { "hex": "#FFC700", "use": "decorative rainbow accent (bracket pairing, charts)" },
-    "salmon":   { "hex": "#FF885D", "use": "decorative rainbow accent (bracket pairing, charts)" },
-    "jade":     { "hex": "#25FEA3", "use": "decorative rainbow accent (bracket pairing, charts)" },
-    "periwinkle": { "hex": "#9AAFFF", "use": "decorative rainbow accent (bracket pairing, charts)" }
+    "cyan":       { "dark": "#00DDF4", "light": "#00709C", "use": "functions/methods, links — bright, high-energy accent" },
+    "teal":       { "dark": "#06BBA1", "light": "#00756D", "use": "types/classes/interfaces — cooler structural accent" },
+    "mint":       { "dark": "#76FFB7", "light": "#00643D", "use": "strings, success-adjacent highlights" },
+    "lavender":   { "dark": "#C896FF", "light": "#7B3FCC", "use": "variables/properties — soft purple accent" },
+    "amber":      { "dark": "#FFCB36", "light": "#776800", "use": "keywords, emphasis, star ratings" },
+    "rose":       { "dark": "#EC6B85", "light": "#B22F6F", "use": "namespaces/tags — warm pink accent" },
+    "lime":       { "dark": "#C3FF90", "light": "#4F7300", "use": "regex/quotes — sharp yellow-green accent" },
+    "steel":      { "dark": "#91BFD1", "light": "#3D6A80", "use": "punctuation/operators — quiet cool accent" },
+    "magenta":    { "dark": "#FF59E4", "light": "#A0259A", "use": "decorative rainbow accent (bracket pairing, charts)" },
+    "gold":       { "dark": "#FFC700", "light": "#8A5F01", "use": "decorative rainbow accent (bracket pairing, charts)" },
+    "salmon":     { "dark": "#FF885D", "light": "#A25033", "use": "decorative rainbow accent (bracket pairing, charts)" },
+    "jade":       { "dark": "#25FEA3", "light": "#017754", "use": "decorative rainbow accent (bracket pairing, charts)" },
+    "periwinkle": { "dark": "#9AAFFF", "light": "#4A55D0", "use": "decorative rainbow accent (bracket pairing, charts)" }
+  },
+
+  "overlay": {
+    "scrim": { "dark": "rgb(0 0 0 / 0.56)", "light": "rgb(26 24 36 / 0.32)", "use": "dims the page behind a dialog or sheet" }
   },
 
   "usageNotes": [
-    "Backgrounds get darker/flatter toward 'void'; content/interactive elements get lighter and more saturated toward 'elevated' and 'accent'.",
-    "accent.primary (#AE50FE) is the single most-reused color in the source theme — treat it as THE brand color: CTAs, focus states, active nav, links.",
-    "accent.primaryDeep (#7209B7) is a purple derived to match the new primary's hue at the same depth the original A32605 sat relative to the old orange — use it wherever a filled/pressed state of the primary accent is needed.",
+    "Every color has a dark and a light value, and kit/tokens.css holds the same pairs as CSS light-dark() values, named after the palette (surface.page is --surface-page, syntax.cyan is --syn-cyan).",
+    "Surfaces are neutral grey. The page sits on surface.page, and cards and panels a step up on surface.panel, edged with a 1px border.default rather than a shadow.",
+    "accent.primary (#AE50FE) is the single most-reused color in the source theme — treat it as THE brand color: CTAs, focus states, active nav, links. In light mode it takes accent.primaryDeep's value, which reads better on a light surface.",
+    "accent.primaryDeep (#7209B7) is a purple derived to match the new primary's hue at the same depth the original A32605 sat relative to the old orange — use it wherever a filled/pressed state of the primary accent is needed. A filled button rests on it and brightens to accent.primaryHover on hover, in both modes.",
     "accent.secondary (#FF580C) is the one color deliberately left orange — a nod to the theme's original accent, now reading as a distinct warm counterpoint to the purple primary rather than a competing brand color.",
-    "The syntax set reads as a cohesive 'neon on violet' rainbow — good for tags, category chips, chart series, or status dots where you need many distinct-but-harmonious hues.",
-    "state.* colors are WCAG AA-verified against surface.base/canvas in the source theme — safe to reuse directly for error/warning/info/success UI on a dark violet ground.",
-    "The source theme package also ships a light counterpart, 'Satellite Daybreak' (satellite-daybreak.json), which hasn't been extracted here."
+    "The syntax set reads as a cohesive neon rainbow — good for tags, category chips, chart series, or status dots where you need many distinct-but-harmonious hues. Their light values are darker, to stay readable on light surfaces.",
+    "text.primary, text.secondary, text.muted, and the state, syntax and accent.secondary colors meet WCAG AA (4.5:1) against surface.page and surface.panel in both modes. The exception is the state Alt fills in light mode: they're fills rather than text, so their light values meet 3:1, and they're lighter than the state colors so the two stay apart. accent.primary in dark mode reaches 4.35:1 on surface.page and 3.91:1 on surface.panel, enough for large text, icons and focus rings (3:1) but short of AA for small text. A tint of itself lowers it further, so purple text sits on a 10% purple tint rather than the 15% the other colors use: 3.52:1 on surface.panel, against 3.32:1 at 15%.",
+    "The surfaces and borders started as a dark violet ramp from the VS Code theme (base #0F0719, canvas #16142D, border #373351). The grey ones replace it. The Obsidian and Xcode themes in this repo still use the violet ramp."
   ]
 }

@@ -1,0 +1,55 @@
+:root {
+  color-scheme: light dark;
+
+  --surface-page:   light-dark(#F2F2F4, #1C1C1F);
+  --surface-panel:  light-dark(#FFFFFF, #252529);
+  --surface-raised: light-dark(#E9E9ED, #2E2E33);
+  --surface-sunken: light-dark(#F7F7F9, #1C1C1F);
+
+  --border-default: light-dark(#D9D8DF, #3A3A41);
+  --border-muted:   light-dark(#A9A7B6, #5E5E68);
+
+  --text-primary:   light-dark(#1A1824, #EEEDF9);
+  --text-secondary: light-dark(#4A4759, #BAB8CC);
+  --text-muted:     light-dark(#6B6880, #8E87B0);
+  --text-on-accent: #EEEDF9;
+
+  --accent-primary:       light-dark(#7209B7, #AE50FE);
+  --accent-primary-deep:  #7209B7;
+  --accent-primary-hover: #AE50FE;
+  --accent-secondary:     light-dark(#B53C07, #FF580C);
+
+  --state-error:   light-dark(#C62839, #FF525A);
+  --state-warning: light-dark(#8F4F00, #FCB100);
+  --state-info:    light-dark(#2A5FC4, #86B1FF);
+  --state-success: light-dark(#1B7A36, #00DD8B);
+
+  --state-error-alt:   light-dark(#E65358, #FF6A6C);
+  --state-warning-alt: light-dark(#AA7F01, #FABD00);
+  --state-info-alt:    light-dark(#5D83DF, #78A1FF);
+  --state-success-alt: light-dark(#039960, #00CE82);
+
+  --syn-cyan:       light-dark(#00709C, #00DDF4);
+  --syn-teal:       light-dark(#00756D, #06BBA1);
+  --syn-lime:       light-dark(#4F7300, #C3FF90);
+  --syn-amber:      light-dark(#776800, #FFCB36);
+  --syn-rose:       light-dark(#B22F6F, #EC6B85);
+  --syn-magenta:    light-dark(#A0259A, #FF59E4);
+  --syn-lavender:   light-dark(#7B3FCC, #C896FF);
+  --syn-periwinkle: light-dark(#4A55D0, #9AAFFF);
+  --syn-steel:      light-dark(#3D6A80, #91BFD1);
+  --syn-mint:       light-dark(#00643D, #76FFB7);
+  --syn-gold:       light-dark(#8A5F01, #FFC700);
+  --syn-salmon:     light-dark(#A25033, #FF885D);
+  --syn-jade:       light-dark(#017754, #25FEA3);
+
+  --scrim: light-dark(rgb(26 24 36 / 0.32), rgb(0 0 0 / 0.56));
+
+  --radius-control: 8px;
+  --radius-panel: 14px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
