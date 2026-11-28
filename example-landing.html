@@ -1,283 +1,1155 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<title>Palette Example — Landing Page</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Landing · Orbit</title>
+<script data-kit="theme-init.js">
+try { const theme = localStorage.getItem('theme'); if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme } catch {}
+</script>
+<style data-kit="tokens.css">
+:root {
+  color-scheme: light dark;
+
+  --surface-page:   light-dark(#F2F2F4, #1C1C1F);
+  --surface-panel:  light-dark(#FFFFFF, #252529);
+  --surface-raised: light-dark(#E9E9ED, #2E2E33);
+  --surface-sunken: light-dark(#F7F7F9, #1C1C1F);
+
+  --border-default: light-dark(#D9D8DF, #3A3A41);
+  --border-muted:   light-dark(#A9A7B6, #5E5E68);
+
+  --text-primary:   light-dark(#1A1824, #EEEDF9);
+  --text-secondary: light-dark(#4A4759, #BAB8CC);
+  --text-muted:     light-dark(#6B6880, #8E87B0);
+  --text-on-accent: #EEEDF9;
+
+  --accent-primary:       light-dark(#7209B7, #AE50FE);
+  --accent-primary-deep:  #7209B7;
+  --accent-primary-hover: #AE50FE;
+  --accent-secondary:     light-dark(#B53C07, #FF580C);
+
+  --state-error:   light-dark(#C62839, #FF525A);
+  --state-warning: light-dark(#8F4F00, #FCB100);
+  --state-info:    light-dark(#2A5FC4, #86B1FF);
+  --state-success: light-dark(#1B7A36, #00DD8B);
+
+  --syn-cyan:       light-dark(#00709C, #00DDF4);
+  --syn-teal:       light-dark(#00756D, #06BBA1);
+  --syn-lime:       light-dark(#4F7300, #C3FF90);
+  --syn-amber:      light-dark(#776800, #FFCB36);
+  --syn-rose:       light-dark(#B22F6F, #EC6B85);
+  --syn-magenta:    light-dark(#A0259A, #FF59E4);
+  --syn-lavender:   light-dark(#7B3FCC, #C896FF);
+  --syn-periwinkle: light-dark(#4A55D0, #9AAFFF);
+  --syn-steel:      light-dark(#3D6A80, #91BFD1);
+
+  --scrim: light-dark(rgb(26 24 36 / 0.32), rgb(0 0 0 / 0.56));
+
+  --radius-control: 8px;
+  --radius-panel: 14px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+</style>
+<style data-kit="components.css">
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--surface-page);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wordmark-gap, 10px);
+  font-weight: 700;
+  font-size: var(--wordmark-font-size, 18px);
+  letter-spacing: 0.01em;
+  color: var(--text-primary);
+}
+.wordmark-tile {
+  --tint: color-mix(in srgb, var(--accent-primary) 18%, transparent);
+  display: grid;
+  width: var(--wordmark-tile-size, 32px);
+  height: var(--wordmark-tile-size, 32px);
+  border-radius: var(--wordmark-tile-radius, 9px);
+  background: linear-gradient(light-dark(var(--tint), #24192F), light-dark(var(--tint), #1C1127));
+  color: var(--accent-primary);
+}
+.wordmark-tile svg { width: 100%; height: 100%; }
+
+.stack { display: flex; flex-direction: column; gap: var(--stack-gap, 18px); }
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-muted);
+  border-radius: var(--radius-control);
+  background: var(--input-background, var(--surface-sunken));
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 16px;
+}
+@media (hover: hover) { .input:hover { border-color: var(--text-muted); } }
+.input:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: -1px;
+  border-color: var(--accent-primary);
+}
+.input:disabled { opacity: 0.6; }
+.input[aria-invalid="true"] { border-color: var(--state-error); }
+.input.input--success { border-color: var(--accent-primary); }
+.input:-webkit-autofill,
+.input:-webkit-autofill:hover,
+.input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--text-primary);
+  -webkit-box-shadow: 0 0 0 100px var(--input-background, var(--surface-sunken)) inset;
+  caret-color: var(--text-primary);
+}
+
+.button {
+  -webkit-tap-highlight-color: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 20px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.button:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+.button:disabled { cursor: default; opacity: 0.7; }
+.button--primary { background: var(--accent-primary-deep); color: var(--text-on-accent); }
+@media (hover: hover) { .button--primary:hover:not(:disabled) { background: var(--accent-primary-hover); } }
+.button--secondary { background: transparent; color: var(--accent-primary); border-color: var(--accent-primary); }
+@media (hover: hover) { .button--secondary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent-primary) 12%, transparent); } }
+.button--danger {
+  background: light-dark(var(--state-error), color-mix(in srgb, var(--state-error) 65%, var(--surface-page)));
+  color: var(--text-on-accent);
+}
+@media (hover: hover) {
+  .button--danger:hover:not(:disabled) {
+    background: light-dark(color-mix(in srgb, var(--state-error) 85%, var(--surface-panel)), color-mix(in srgb, var(--state-error) 85%, var(--surface-page)));
+  }
+}
+.button--danger-secondary { background: transparent; color: var(--state-error); border-color: var(--state-error); }
+@media (hover: hover) { .button--danger-secondary:hover:not(:disabled) { background: color-mix(in srgb, var(--state-error) 12%, transparent); } }
+.button--block { width: 100%; }
+:root[data-theme="dark"] .button:disabled { opacity: 1; border-color: var(--border-default); color: var(--text-muted); }
+:root[data-theme="dark"] :is(.button--primary, .button--danger):disabled { background: var(--surface-raised); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .button:disabled { opacity: 1; border-color: var(--border-default); color: var(--text-muted); }
+  :root:not([data-theme="light"]) :is(.button--primary, .button--danger):disabled { background: var(--surface-raised); }
+}
+
+.alert {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  font-size: 14px;
+}
+.alert[hidden] { display: none; }
+.alert--error {
+  background: color-mix(in srgb, var(--state-error) 15%, transparent);
+  color: var(--state-error);
+}
+.alert--warning { background: color-mix(in srgb, var(--state-warning) 15%, transparent); color: var(--state-warning); }
+.alert--info { background: color-mix(in srgb, var(--state-info) 15%, transparent); color: var(--state-info); }
+.alert--success { background: color-mix(in srgb, var(--state-success) 15%, transparent); color: var(--state-success); }
+.alert:not([hidden]):has(> .alert-icon) { display: flex; align-items: flex-start; gap: 10px; padding: 12px; }
+.alert-icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  margin-top: 1px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.alert > .alert-body { display: grid; gap: 2px; min-width: 0; }
+.alert-body > .alert-title { font-weight: 700; }
+</style>
+<style data-kit="theme-picker.css">
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.theme-picker { position: relative; display: inline-flex; }
+.theme-picker-trigger { position: relative; z-index: 1; transition: background-color 160ms, border-color 160ms, color 160ms; }
+.theme-picker-trigger,
+.theme-picker-option {
+  -webkit-tap-highlight-color: transparent;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--border-default);
+  border-radius: 22px;
+  background: var(--surface-panel);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.theme-picker[data-open] .theme-picker-trigger { background: var(--surface-raised); color: var(--text-primary); }
+.theme-picker-trigger:focus-visible,
+.theme-picker-option:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+.theme-picker-icons { display: grid; }
+.theme-picker-icons svg {
+  grid-area: 1 / 1;
+  width: 20px;
+  height: 20px;
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.5);
+  transition: opacity 180ms, transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+:root:not([data-theme]) .theme-picker-icons [data-icon="auto"],
+:root[data-theme="light"] .theme-picker-icons [data-icon="light"],
+:root[data-theme="dark"] .theme-picker-icons [data-icon="dark"],
+.theme-picker[data-open] .theme-picker-icons [data-icon="close"] { opacity: 1; transform: none; }
+.theme-picker[data-open] .theme-picker-icons svg:not([data-icon="close"]) { opacity: 0; transform: rotate(90deg) scale(0.5); }
+
+.theme-picker-options { position: absolute; inset: 0; visibility: hidden; transition: visibility 0s 220ms; }
+.theme-picker[data-open] .theme-picker-options { visibility: visible; transition: visibility 0s; }
+.theme-picker-option {
+  --angle: 180deg;
+  --open-delay: 0ms;
+  --close-delay: 60ms;
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: rotate(var(--angle)) translateX(0) rotate(calc(-1 * var(--angle))) scale(0.4);
+  transition: transform 160ms cubic-bezier(0.4, 0, 1, 1) var(--close-delay), opacity 120ms var(--close-delay);
+}
+.theme-picker-option:nth-child(2) { --angle: 135deg; --open-delay: 40ms; --close-delay: 30ms; }
+.theme-picker-option:nth-child(3) { --angle: 90deg; --open-delay: 80ms; --close-delay: 0ms; }
+.theme-picker[data-open] .theme-picker-option {
+  opacity: 1;
+  transform: rotate(var(--angle)) translateX(76px) rotate(calc(-1 * var(--angle))) scale(1);
+  transition: transform 320ms cubic-bezier(0.34, 1.4, 0.64, 1) var(--open-delay), opacity 120ms var(--open-delay);
+}
+.theme-picker-option svg { width: 18px; height: 18px; }
+@media (hover: hover) {
+  .theme-picker-trigger:hover,
+  .theme-picker-option:hover { color: var(--text-primary); border-color: var(--border-muted); }
+}
+.theme-picker-option[aria-pressed="true"] {
+  border-color: var(--accent-primary);
+  background: color-mix(in srgb, var(--accent-primary) 18%, var(--surface-panel));
+  color: var(--accent-primary);
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-picker * { transition-duration: 0s !important; transition-delay: 0s !important; }
+}
+</style>
 <style>
   :root {
-    /* surface */
-    --surface-void: #05020A;
-    --surface-base: #0F0719;
-    --surface-canvas: #16142D;
-    --surface-raised: #24203E;
-    --surface-elevated: #322B4D;
-    /* border */
-    --border-default: #373351;
-    --border-subtle: #4F4C66;
-    --border-muted: #605B7F;
-    /* text */
-    --text-primary: #EEEDF9;
-    --text-secondary: #BAB8CC;
-    --text-muted: #8E87B0;
-    /* accent */
-    --accent-primary: #AE50FE;
-    --accent-primary-deep: #7209B7;
-    --accent-secondary: #FF580C;
-    /* state */
-    --state-error: #FF525A;
-    --state-warning: #FCB100;
-    --state-info: #86B1FF;
-    --state-success: #00DD8B;
-    /* syntax / decorative */
-    --syn-cyan: #00DDF4;
-    --syn-teal: #06BBA1;
-    --syn-mint: #76FFB7;
-    --syn-lavender: #C896FF;
-    --syn-amber: #FFCB36;
-    --syn-rose: #EC6B85;
+    --gutter: 16px;
+    --pad-left: max(var(--gutter), env(safe-area-inset-left));
+    --pad-right: max(var(--gutter), env(safe-area-inset-right));
+  }
+  @media (width >= 600px) { :root { --gutter: 24px; } }
+
+  h1, h2, h3, p, ul, figure { margin: 0; }
+  ul { padding: 0; list-style: none; }
+
+  .wrap {
+    width: 100%;
+    max-width: calc(1120px + var(--pad-left) + var(--pad-right));
+    margin-inline: auto;
+    padding-left: var(--pad-left);
+    padding-right: var(--pad-right);
   }
 
-  * { box-sizing: border-box; }
+  .focusable:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
 
-  body {
-    margin: 0;
-    background: var(--surface-base);
-    color: var(--text-primary);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    line-height: 1.5;
-  }
-
-  a { color: var(--accent-primary); }
-
-  /* ---------- Nav ---------- */
-  nav {
+  .site-header {
+    position: relative;
+    z-index: 10;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 20px 48px;
-    border-bottom: 1px solid var(--border-default);
-    background: var(--surface-base);
+    gap: 8px;
+    padding-top: max(16px, env(safe-area-inset-top));
+    padding-bottom: 16px;
   }
-  .logo {
-    font-weight: 700;
-    font-size: 18px;
-    letter-spacing: 0.02em;
-  }
-  .logo span { color: var(--accent-primary); }
-  .nav-links { display: flex; gap: 28px; }
-  .nav-links a {
-    color: var(--text-secondary);
+  .brand {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    border-radius: var(--radius-control);
     text-decoration: none;
-    font-size: 14px;
   }
-  .nav-links a:hover { color: var(--text-primary); }
-  .btn {
-    display: inline-block;
-    padding: 10px 20px;
-    border-radius: 8px;
-    font-size: 14px;
+  .header-end { display: flex; align-items: center; gap: 8px; }
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: var(--radius-control);
+    color: var(--text-secondary);
     font-weight: 600;
     text-decoration: none;
-    border: 1px solid transparent;
-    cursor: pointer;
   }
-  .btn-primary {
-    background: var(--accent-primary-deep);
-    color: var(--text-primary);
-  }
-  .btn-primary:hover { background: var(--accent-primary); }
-  .btn-ghost {
-    background: transparent;
-    color: var(--text-secondary);
-    border-color: var(--border-default);
-  }
-  .btn-ghost:hover { color: var(--text-primary); border-color: var(--border-muted); }
+  .site-nav, .signin { display: none; }
 
-  /* ---------- Hero ---------- */
+  .menu-toggle {
+    -webkit-tap-highlight-color: transparent;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 14px 0 12px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-control);
+    background: var(--surface-panel);
+    color: var(--text-primary);
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+  }
+  .menu-toggle::-webkit-details-marker { display: none; }
+  .menu[open] .menu-toggle { background: var(--surface-raised); border-color: var(--border-muted); }
+  .menu-icon { width: 18px; height: 18px; }
+  .menu-icon--close, .menu[open] .menu-icon--open { display: none; }
+  .menu[open] .menu-icon--close { display: block; }
+  .menu-panel {
+    position: absolute;
+    top: calc(100% - 6px);
+    left: var(--pad-left);
+    right: var(--pad-right);
+    display: grid;
+    gap: 8px;
+    padding: 8px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-panel);
+    background: var(--surface-panel);
+  }
+  .menu-links { display: grid; }
+  .menu-link {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 12px;
+    border-radius: var(--radius-control);
+    color: var(--text-primary);
+    font-size: 17px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .menu-actions {
+    display: grid;
+    gap: 8px;
+    padding: 12px 4px 4px;
+    border-top: 1px solid var(--border-default);
+  }
+  .menu-cta { display: none; }
+  @media (width >= 600px) {
+    .menu { position: relative; }
+    .menu-panel { top: calc(100% + 8px); left: auto; right: 0; width: 300px; }
+  }
+
+  .header-end:has(.theme-picker[data-open]) .header-cta { visibility: hidden; }
+  @media (width < 420px) {
+    .header-cta { display: none; }
+    .menu-cta { display: inline-flex; }
+    .header-end:has(.theme-picker[data-open]) .menu-toggle { visibility: hidden; }
+  }
+  @media (width >= 960px) {
+    .site-header { display: grid; grid-template-columns: 1fr auto 1fr; }
+    .site-nav { display: flex; gap: 4px; }
+    .header-end { justify-self: end; }
+    .signin { display: inline-flex; }
+    .menu { display: none; }
+  }
+
   .hero {
-    max-width: 780px;
-    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 40px;
+    padding-bottom: 48px;
     text-align: center;
-    padding: 120px 24px 90px;
   }
   .badge {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 6px 14px;
+    margin-bottom: 20px;
+    padding: 4px 12px;
     border-radius: 999px;
-    background: var(--surface-raised);
-    border: 1px solid var(--border-default);
-    color: var(--syn-lavender);
+    background: color-mix(in srgb, var(--accent-primary) 15%, transparent);
+    color: var(--accent-primary);
     font-size: 13px;
     font-weight: 600;
-    margin-bottom: 28px;
   }
   .badge::before {
     content: "";
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: var(--accent-secondary);
+    background: currentColor;
   }
-  .hero h1 {
-    font-size: 52px;
-    line-height: 1.1;
-    margin: 0 0 20px;
-    letter-spacing: -0.01em;
+  .hero-title {
+    max-width: 15em;
+    font-size: clamp(36px, 3.2vw + 22px, 56px);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
   }
-  .hero h1 em {
-    font-style: normal;
-    color: var(--accent-primary);
-  }
-  .hero p {
+  .hero-title em { font-style: normal; color: var(--accent-primary); }
+  .hero-sub {
+    max-width: 32em;
+    margin-top: 20px;
     color: var(--text-secondary);
     font-size: 18px;
-    margin: 0 0 36px;
+    text-wrap: balance;
   }
-  .hero-actions { display: flex; gap: 14px; justify-content: center; }
-  .btn-large { padding: 14px 28px; font-size: 15px; border-radius: 10px; }
-
-  /* ---------- Feature grid ---------- */
-  .features {
-    max-width: 1080px;
-    margin: 0 auto;
-    padding: 40px 24px 120px;
+  .hero-actions {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
+    width: 100%;
+    gap: 12px;
+    margin-top: 32px;
   }
-  .card {
-    background: var(--surface-canvas);
+  @media (width >= 600px) {
+    .hero { padding-top: 72px; padding-bottom: 56px; }
+    .hero-sub { font-size: 19px; }
+    .hero-actions { display: flex; justify-content: center; }
+  }
+
+  .preview {
     border: 1px solid var(--border-default);
-    border-radius: 14px;
-    padding: 28px;
+    border-radius: var(--radius-panel);
+    background: var(--surface-panel);
   }
-  .card .icon {
+  .preview-bar {
+    --wordmark-tile-size: 26px;
+    --wordmark-tile-radius: 7px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-default);
+  }
+  .preview-title { font-weight: 700; }
+  .preview-range {
+    margin-left: auto;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .avatar {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--accent-primary) 15%, transparent);
+    color: var(--accent-primary);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  @media (width < 420px) {
+    .preview-range { display: none; }
+    .avatar { margin-left: auto; }
+  }
+  .preview-body {
+    display: grid;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 0 0 var(--radius-panel) var(--radius-panel);
+    background: var(--surface-sunken);
+  }
+  .mini-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .mini-card {
+    min-width: 0;
+    padding: 14px 16px;
+    border: 1px solid var(--border-default);
+    border-radius: 10px;
+    background: var(--surface-panel);
+  }
+  .mini-stat { display: flex; flex-direction: column; gap: 2px; }
+  .mini-label { color: var(--text-muted); font-size: 13px; font-weight: 600; }
+  .mini-value { font-size: 24px; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
+  .delta { font-size: 12px; font-weight: 600; }
+  .delta-note { color: var(--text-muted); font-weight: 400; }
+  .delta--good { color: var(--state-success); }
+  .delta--bad { color: var(--state-error); }
+  .delta--flat { color: var(--text-muted); }
+  .mini-title { margin-bottom: 12px; font-size: 14px; font-weight: 600; }
+  .preview-grid { display: grid; gap: 12px; }
+  @media (width >= 600px) {
+    .preview-body { gap: 16px; padding: 16px; }
+    .mini-stats { gap: 16px; }
+    .preview-grid { gap: 16px; }
+    .mini-card { padding: 16px 20px; }
+  }
+  @media (width >= 900px) {
+    .mini-stats { grid-template-columns: repeat(4, 1fr); }
+    .preview-grid { grid-template-columns: 3fr 2fr; }
+  }
+
+  .chart {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    grid-template-rows: 192px 24px;
+  }
+  .chart-y, .chart-x, .chart-plot { position: relative; }
+  .chart-y span, .chart-x span, .chart-cap {
+    position: absolute;
+    color: var(--text-muted);
+    font-size: 11px;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .chart-y span { right: 8px; bottom: calc(var(--at) * 100%); transform: translateY(50%); }
+  .chart-x { grid-column: 2; }
+  .chart-x span { top: 8px; left: calc(var(--slot) / 14 * 100% + 100% / 28); transform: translateX(-50%); }
+  .chart-plot { border-bottom: 1px solid var(--border-muted); }
+  .chart-svg { display: block; width: 100%; height: 100%; }
+  .chart-grid { stroke: var(--border-default); stroke-width: 1; }
+  .chart-hit { fill: transparent; }
+  .chart-bar { fill: light-dark(color-mix(in srgb, var(--accent-primary) 55%, var(--surface-panel)), color-mix(in srgb, var(--accent-primary) 60%, var(--border-muted))); }
+  .chart-bar--now { fill: var(--accent-primary); }
+  @media (hover: hover) { .chart-slot:hover .chart-bar { fill: var(--accent-primary); } }
+  .chart-cap {
+    left: calc(13.5 / 14 * 100%);
+    bottom: calc(547 / 600 * 100% + 3px);
+    transform: translateX(-50%);
+    color: var(--text-primary);
+    font-weight: 700;
+  }
+
+  .deploys { display: grid; }
+  .deploy {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 6px 12px;
+    padding: 12px 0;
+    border-top: 1px solid var(--border-default);
+  }
+  .deploy:last-child { padding-bottom: 0; }
+  .deploy-name { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+  .deploy-version { margin-left: 4px; color: var(--text-muted); font-family: var(--font-mono); font-size: 12px; font-weight: 400; }
+  .deploy-when { color: var(--text-muted); font-size: 12px; text-align: right; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .pill, .chip {
+    display: inline-flex;
+    align-items: center;
+    background: color-mix(in srgb, var(--c) 15%, transparent);
+    color: var(--c);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 20px;
+    white-space: nowrap;
+  }
+  .pill { gap: 6px; padding: 0 10px; border-radius: 999px; }
+  .pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .chip { padding: 0 8px; border-radius: 6px; }
+  .pill--success { --c: var(--state-success); }
+  .pill--warning { --c: var(--state-warning); }
+  .pill--error { --c: var(--state-error); }
+  .pill--info { --c: var(--state-info); }
+  .chip--cyan { --c: var(--syn-cyan); }
+  .chip--teal { --c: var(--syn-teal); }
+  .chip--periwinkle { --c: var(--syn-periwinkle); }
+  .chip--orange { --c: var(--accent-secondary); }
+  .chip--lavender { --c: var(--syn-lavender); }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1px;
+    margin-top: 16px;
+    overflow: hidden;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-panel);
+    background: var(--border-default);
+  }
+  .stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 20px 12px;
+    background: var(--surface-panel);
+    text-align: center;
+  }
+  .stat-value { font-size: 26px; font-weight: 700; letter-spacing: -0.015em; line-height: 1.25; }
+  .stat-label { color: var(--text-muted); font-size: 14px; font-weight: 600; }
+  @media (width >= 600px) {
+    .stats { grid-template-columns: repeat(4, 1fr); margin-top: 24px; }
+    .stat { padding: 28px 16px; }
+    .stat-value { font-size: 32px; }
+  }
+
+  .section { margin-top: 80px; }
+  .section-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    max-width: 36em;
+    margin: 0 auto 32px;
+    text-align: center;
+  }
+  .section-title {
+    font-size: clamp(28px, 1.4vw + 22px, 36px);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .section-sub { color: var(--text-secondary); font-size: 17px; text-wrap: pretty; }
+  @media (width >= 600px) {
+    .section { margin-top: 112px; }
+    .section-head { margin-bottom: 40px; }
+  }
+
+  .panel {
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-panel);
+    background: var(--surface-panel);
+  }
+
+  .features { display: grid; gap: 12px; }
+  .feature { padding: 24px; }
+  .feature-title { margin: 16px 0 4px; font-size: 17px; font-weight: 600; }
+  .feature-text { color: var(--text-secondary); }
+  .icon-tile {
+    display: grid;
+    place-items: center;
     width: 40px;
     height: 40px;
     border-radius: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 18px;
-    margin-bottom: 18px;
+    background: color-mix(in srgb, var(--c) 15%, transparent);
+    color: var(--c);
   }
-  .icon-a { background: color-mix(in srgb, var(--accent-primary) 20%, transparent); color: var(--accent-primary); }
-  .icon-b { background: color-mix(in srgb, var(--syn-teal) 20%, transparent); color: var(--syn-teal); }
-  .icon-c { background: color-mix(in srgb, var(--syn-rose) 20%, transparent); color: var(--syn-rose); }
-  .card h3 { margin: 0 0 8px; font-size: 16px; }
-  .card p { margin: 0; color: var(--text-muted); font-size: 14px; }
+  .icon-tile--accent { --c: var(--accent-primary); }
+  .icon-tile--cyan { --c: var(--syn-cyan); }
+  .icon-tile--teal { --c: var(--syn-teal); }
+  .icon-tile--rose { --c: var(--syn-rose); }
+  .icon-tile--amber { --c: var(--syn-amber); }
+  .icon-tile--orange { --c: var(--accent-secondary); }
+  .icon { width: 20px; height: 20px; }
+  @media (width >= 600px) { .features { grid-template-columns: repeat(2, 1fr); gap: 16px; } }
+  @media (width >= 900px) { .features { grid-template-columns: repeat(3, 1fr); } }
 
-  /* ---------- Stats band ---------- */
-  .stats {
-    border-top: 1px solid var(--border-default);
-    border-bottom: 1px solid var(--border-default);
-    background: var(--surface-canvas);
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    max-width: 1080px;
-    margin: 0 auto;
-  }
-  .stat { padding: 36px 24px; text-align: center; border-right: 1px solid var(--border-default); }
-  .stat:last-child { border-right: none; }
-  .stat .num { font-size: 30px; font-weight: 700; color: var(--accent-primary); }
-  .stat .label { color: var(--text-muted); font-size: 13px; margin-top: 4px; }
-
-  /* ---------- Status strip demo ---------- */
-  .statuses {
+  .status {
     display: flex;
-    gap: 12px;
-    justify-content: center;
-    padding: 60px 24px;
-    flex-wrap: wrap;
-  }
-  .pill {
-    display: inline-flex;
+    flex-direction: column;
     align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
+    gap: 10px;
+    max-width: 600px;
+    margin-inline: auto;
+    text-align: center;
+  }
+  .status .section-title { font-size: clamp(24px, 0.8vw + 20px, 28px); }
+  .status-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 14px; }
+  .status-pills .pill { padding: 4px 14px; font-size: 14px; }
+  @media (width >= 600px) {
+    .status { padding: 40px 32px; border: 1px solid var(--border-default); border-radius: var(--radius-panel); background: var(--surface-panel); }
+  }
+
+  .plans { display: grid; gap: 16px; max-width: 480px; margin-inline: auto; }
+  .plan { display: flex; flex-direction: column; padding: 28px 24px 24px; }
+  .plan--featured { border: 2px solid var(--accent-primary); padding: 27px 23px 23px; }
+  .plan-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 28px; }
+  .plan-name { font-size: 17px; font-weight: 600; }
+  .tag {
+    padding: 2px 10px;
     border-radius: 999px;
-    font-size: 13px;
+    background: color-mix(in srgb, var(--accent-primary) 15%, transparent);
+    color: var(--accent-primary);
+    font-size: 12px;
     font-weight: 600;
   }
-  .pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; }
-  .pill-success { background: color-mix(in srgb, var(--state-success) 15%, transparent); color: var(--state-success); }
-  .pill-success::before { background: var(--state-success); }
-  .pill-warning { background: color-mix(in srgb, var(--state-warning) 15%, transparent); color: var(--state-warning); }
-  .pill-warning::before { background: var(--state-warning); }
-  .pill-error { background: color-mix(in srgb, var(--state-error) 15%, transparent); color: var(--state-error); }
-  .pill-error::before { background: var(--state-error); }
-  .pill-info { background: color-mix(in srgb, var(--state-info) 15%, transparent); color: var(--state-info); }
-  .pill-info::before { background: var(--state-info); }
+  .plan-price { display: flex; flex-direction: column; margin-top: 12px; }
+  .plan-amount { font-size: 40px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+  .plan-unit { color: var(--text-muted); font-size: 14px; }
+  .plan-features { display: grid; gap: 10px; margin: 20px 0 28px; padding-top: 20px; border-top: 1px solid var(--border-default); }
+  .plan-feature { display: flex; align-items: flex-start; gap: 10px; color: var(--text-secondary); }
+  .check { flex: none; width: 18px; height: 18px; margin-top: 2px; color: var(--accent-primary); }
+  .plan .button { margin-top: auto; }
+  @media (width >= 720px) {
+    .plans { grid-template-columns: repeat(3, 1fr); max-width: none; }
+  }
 
-  footer {
-    text-align: center;
-    padding: 40px 24px 60px;
+  .site-footer {
+    margin-top: 80px;
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
     color: var(--text-muted);
-    font-size: 13px;
+    font-size: 14px;
+  }
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0 6px;
+    width: 100%;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-default);
+  }
+  .footer-sep { color: var(--border-muted); }
+  .footer-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 4px;
+    border-radius: var(--radius-control);
+    color: var(--text-secondary);
+    text-decoration: none;
+  }
+  @media (width < 600px) {
+    .footer-copy { order: 1; width: 100%; text-align: center; }
+    .footer-sep--first { display: none; }
+  }
+  @media (width >= 600px) { .site-footer { margin-top: 112px; } }
+
+  @media (hover: hover) {
+    .nav-link:hover { background: var(--surface-raised); color: var(--text-primary); }
+    .menu-toggle:hover { border-color: var(--border-muted); }
+    .menu-link:hover { background: var(--surface-raised); }
+    .footer-link:hover { color: var(--text-primary); text-decoration: underline; }
   }
 </style>
 </head>
 <body>
-
-  <nav>
-    <div class="logo">orbit<span>.</span></div>
-    <div class="nav-links">
-      <a href="#">Product</a>
-      <a href="#">Pricing</a>
-      <a href="#">Docs</a>
-      <a href="#">Changelog</a>
+  <header class="site-header wrap">
+    <a class="brand focusable" href="#" aria-label="Orbit home">
+      <span class="wordmark">
+        <span class="wordmark-tile" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="4.6" fill="currentColor"/><ellipse cx="16" cy="16" rx="9.5" ry="3.6" fill="none" stroke="currentColor" stroke-width="2" transform="rotate(-28 16 16)"/></svg>
+        </span>
+        Orbit
+      </span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <a class="nav-link focusable" href="#product">Product</a>
+      <a class="nav-link focusable" href="#pricing">Pricing</a>
+      <a class="nav-link focusable" href="#">Docs</a>
+      <a class="nav-link focusable" href="#">Changelog</a>
+    </nav>
+    <div class="header-end">
+      <a class="nav-link signin focusable" href="#">Sign in</a>
+      <details class="menu">
+        <summary class="menu-toggle focusable">
+          <svg class="menu-icon menu-icon--open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          <svg class="menu-icon menu-icon--close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          Menu
+        </summary>
+        <div class="menu-panel">
+          <nav class="menu-links" aria-label="Main">
+            <a class="menu-link focusable" href="#product">Product</a>
+            <a class="menu-link focusable" href="#pricing">Pricing</a>
+            <a class="menu-link focusable" href="#">Docs</a>
+            <a class="menu-link focusable" href="#">Changelog</a>
+          </nav>
+          <div class="menu-actions">
+            <a class="button button--secondary" href="#">Sign in</a>
+            <a class="button button--primary menu-cta" href="#">Get started</a>
+          </div>
+        </div>
+      </details>
+      <a class="button button--primary header-cta" href="#">Get started</a>
+      <div data-theme-picker></div>
     </div>
-    <div style="display:flex; gap:10px;">
-      <a href="#" class="btn btn-ghost">Sign in</a>
-      <a href="#" class="btn btn-primary">Get started</a>
+  </header>
+
+  <main>
+    <section class="hero wrap">
+      <p class="badge">Now in public beta</p>
+      <h1 class="hero-title">Ship dashboards your team <em>actually</em> reads.</h1>
+      <p class="hero-sub">Orbit turns raw event data into live, shareable views — no BI backlog, no SQL required.</p>
+      <div class="hero-actions">
+        <a class="button button--primary" href="#">Start free</a>
+        <a class="button button--secondary" href="#">Book a demo</a>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <figure class="preview" aria-label="A preview of the Orbit dashboard">
+        <div class="preview-bar">
+          <span class="wordmark-tile" aria-hidden="true">
+            <svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="4.6" fill="currentColor"/><ellipse cx="16" cy="16" rx="9.5" ry="3.6" fill="none" stroke="currentColor" stroke-width="2" transform="rotate(-28 16 16)"/></svg>
+          </span>
+          <span class="preview-title">Dashboard</span>
+          <span class="preview-range">Nov 14 – Nov 27</span>
+          <span class="avatar" title="Jordan Lee">JL</span>
+        </div>
+        <div class="preview-body">
+          <div class="mini-stats">
+            <div class="mini-card mini-stat">
+              <span class="mini-label">Active users</span>
+              <span class="mini-value">18,204</span>
+              <span class="delta delta--good">▲ 4.2% <span class="delta-note">vs last week</span></span>
+            </div>
+            <div class="mini-card mini-stat">
+              <span class="mini-label">Error rate</span>
+              <span class="mini-value">0.31%</span>
+              <span class="delta delta--bad">▲ 0.08pt <span class="delta-note">vs last week</span></span>
+            </div>
+            <div class="mini-card mini-stat">
+              <span class="mini-label">Avg. response</span>
+              <span class="mini-value">142ms</span>
+              <span class="delta delta--flat">Unchanged</span>
+            </div>
+            <div class="mini-card mini-stat">
+              <span class="mini-label">Revenue (MTD)</span>
+              <span class="mini-value">$84.2k</span>
+              <span class="delta delta--good">▲ 11% <span class="delta-note">vs last month</span></span>
+            </div>
+          </div>
+
+          <div class="preview-grid">
+            <div class="mini-card">
+              <h2 class="mini-title">Requests, last 14 days</h2>
+              <div class="chart" aria-hidden="true">
+                <div class="chart-y">
+                  <span style="--at: 0">0</span>
+                  <span style="--at: 0.3333">200K</span>
+                  <span style="--at: 0.6667">400K</span>
+                  <span style="--at: 1">600K</span>
+                </div>
+                <div class="chart-plot">
+                  <svg class="chart-svg">
+                    <line class="chart-grid" x1="0" x2="100%" y1="0.5" y2="0.5" shape-rendering="crispEdges"/>
+                    <line class="chart-grid" x1="0" x2="100%" y1="33.333%" y2="33.333%" shape-rendering="crispEdges"/>
+                    <line class="chart-grid" x1="0" x2="100%" y1="66.667%" y2="66.667%" shape-rendering="crispEdges"/>
+                    <g class="chart-slot"><title>Nov 14: 412K requests</title><rect class="chart-hit" x="0%" width="7.143%" height="100%"/><rect class="chart-bar" x="1.671%" y="31.333%" width="3.8%" height="100%" rx="4"/></g>
+                    <g class="chart-slot"><title>Nov 15: 398K requests</title><rect class="chart-hit" x="7.143%" width="7.143%" height="100%"/><rect class="chart-bar" x="8.814%" y="33.667%" width="3.8%" height="100%" rx="4"/></g>
+                    <g class="chart-slot"><title>Nov 16: 431K requests</title><rect class="chart-hit" x="14.286%" width="7.143%" height="100%"/><rect class="chart-bar" x="15.957%" y="28.167%" width="3.8%" height="100%" rx="4"/></g>
+                    <g class="chart-slot"><title>Nov 17: 455K requests</title><rect class="chart-hit" x="21.429%" width="7.143%" height="100%"/><rect class="chart-bar" x="23.1%" y="24.167%" width="3.8%" height="100%" rx="4"/></g>
+                    <g class="chart-slot"><title>Nov 18: 440K requests</title><rect class="chart-hit" x="28.571%" width="7.143%" height="100%"/><rect class="chart-bar" x="30.243%" y="26.667%" width="3.8%" height="100%" rx="4"/></g>
+                    <g class="chart-slot"><title>Nov 19: 389K requests</title><rect class="chart-hit" x="35.714%" width="7.143%" height="100%"/><rect class="chart-bar" x="37.386%" y="35.167%" width="3.8%" height="100%" rx="4"/></g>
+                    <g class="chart-slot"><title>Nov 20: 372K requests</title><rect class="chart-hit" x="42.857%" width="7.143%" height="100%"/><rect class="chart-bar" x="44.529%" y="38%" width="3.8%" height="100%" rx="4"/></g>
+                    <g class="chart-slot"><title>Nov 21: 468K requests</title><rect class="chart-hit" x="50%" width="7.143%" height="100%"/><rect class="chart-bar" x="51.671%" y="22%" width="3.8%" height="100%" rx="4"/></g>
+                    <g class="chart-slot"><title>Nov 22: 492K requests</title><rect class="chart-hit" x="57.143%" width="7.143%" height="100%"/><rect class="chart-bar" x="58.814%" y="18%" width="3.8%" height="100%" rx="4"/></g>
+                    <g class="chart-slot"><title>Nov 23: 501K requests</title><rect class="chart-hit" x="64.286%" width="7.143%" height="100%"/><rect class="chart-bar" x="65.957%" y="16.5%" width="3.8%" height="100%" rx="4"/></g>
+                    <g class="chart-slot"><title>Nov 24: 487K requests</title><rect class="chart-hit" x="71.429%" width="7.143%" height="100%"/><rect class="chart-bar" x="73.1%" y="18.833%" width="3.8%" height="100%" rx="4"/></g>
+                    <g class="chart-slot"><title>Nov 25: 455K requests</title><rect class="chart-hit" x="78.571%" width="7.143%" height="100%"/><rect class="chart-bar" x="80.243%" y="24.167%" width="3.8%" height="100%" rx="4"/></g>
+                    <g class="chart-slot"><title>Nov 26: 523K requests</title><rect class="chart-hit" x="85.714%" width="7.143%" height="100%"/><rect class="chart-bar" x="87.386%" y="12.833%" width="3.8%" height="100%" rx="4"/></g>
+                    <g class="chart-slot"><title>Nov 27: 547K requests</title><rect class="chart-hit" x="92.857%" width="7.143%" height="100%"/><rect class="chart-bar chart-bar--now" x="94.529%" y="8.833%" width="3.8%" height="100%" rx="4"/></g>
+                  </svg>
+                  <span class="chart-cap">547K</span>
+                </div>
+                <div class="chart-x">
+                  <span style="--slot: 0">Nov 14</span>
+                  <span style="--slot: 6">Nov 20</span>
+                  <span style="--slot: 13">Nov 27</span>
+                </div>
+              </div>
+              <table class="visually-hidden">
+                <caption>Requests per day, in thousands</caption>
+                <tr><th scope="col">Day</th><th scope="col">Requests</th></tr>
+                <tr><td>Nov 14</td><td>412K</td></tr>
+                <tr><td>Nov 15</td><td>398K</td></tr>
+                <tr><td>Nov 16</td><td>431K</td></tr>
+                <tr><td>Nov 17</td><td>455K</td></tr>
+                <tr><td>Nov 18</td><td>440K</td></tr>
+                <tr><td>Nov 19</td><td>389K</td></tr>
+                <tr><td>Nov 20</td><td>372K</td></tr>
+                <tr><td>Nov 21</td><td>468K</td></tr>
+                <tr><td>Nov 22</td><td>492K</td></tr>
+                <tr><td>Nov 23</td><td>501K</td></tr>
+                <tr><td>Nov 24</td><td>487K</td></tr>
+                <tr><td>Nov 25</td><td>455K</td></tr>
+                <tr><td>Nov 26</td><td>523K</td></tr>
+                <tr><td>Nov 27</td><td>547K</td></tr>
+              </table>
+            </div>
+
+            <div class="mini-card">
+              <h2 class="mini-title">Recent deployments</h2>
+              <ul class="deploys">
+                <li class="deploy">
+                  <span class="deploy-name">api-gateway<span class="deploy-version">v2.14.1</span></span>
+                  <span class="pill pill--success">Healthy</span>
+                  <span class="chips"><span class="chip chip--cyan">prod</span><span class="chip chip--teal">us-east</span></span>
+                  <span class="deploy-when">2m ago</span>
+                </li>
+                <li class="deploy">
+                  <span class="deploy-name">search-indexer<span class="deploy-version">v4.0.0-rc.2</span></span>
+                  <span class="pill pill--info">Deploying</span>
+                  <span class="chips"><span class="chip chip--periwinkle">staging</span></span>
+                  <span class="deploy-when">just now</span>
+                </li>
+                <li class="deploy">
+                  <span class="deploy-name">ingest-worker<span class="deploy-version">v1.9.0</span></span>
+                  <span class="pill pill--warning">Degraded</span>
+                  <span class="chips"><span class="chip chip--orange">canary</span><span class="chip chip--lavender">batch</span></span>
+                  <span class="deploy-when">18m ago</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </figure>
+
+      <ul class="stats">
+        <li class="stat"><span class="stat-value">2,400+</span><span class="stat-label">Teams</span></li>
+        <li class="stat"><span class="stat-value">99.98%</span><span class="stat-label">Uptime</span></li>
+        <li class="stat"><span class="stat-value">140ms</span><span class="stat-label">Median query</span></li>
+        <li class="stat"><span class="stat-value">38</span><span class="stat-label">Integrations</span></li>
+      </ul>
     </div>
-  </nav>
 
-  <section class="hero">
-    <div class="badge">Now in public beta</div>
-    <h1>Ship dashboards your team <em>actually</em> reads.</h1>
-    <p>Orbit turns raw event data into live, shareable views — no BI backlog, no SQL required.</p>
-    <div class="hero-actions">
-      <a href="#" class="btn btn-primary btn-large">Start free trial</a>
-      <a href="#" class="btn btn-ghost btn-large">Watch demo →</a>
+    <section class="section wrap" id="product" aria-labelledby="features-title">
+      <div class="section-head">
+        <h2 class="section-title" id="features-title">Everything streams. Nothing waits on a ticket.</h2>
+        <p class="section-sub">The parts of a BI tool your team actually uses, without the backlog.</p>
+      </div>
+      <ul class="features">
+        <li class="panel feature">
+          <span class="icon-tile icon-tile--accent"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span>
+          <h3 class="feature-title">Live by default</h3>
+          <p class="feature-text">Every chart streams. No manual refresh, no stale cache surprises.</p>
+        </li>
+        <li class="panel feature">
+          <span class="icon-tile icon-tile--cyan"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span>
+          <h3 class="feature-title">Composable views</h3>
+          <p class="feature-text">Drag any metric into any layout. Save it. Share the link.</p>
+        </li>
+        <li class="panel feature">
+          <span class="icon-tile icon-tile--teal"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
+          <h3 class="feature-title">Team-aware alerts</h3>
+          <p class="feature-text">Route anomalies to the person who owns the metric, automatically.</p>
+        </li>
+        <li class="panel feature">
+          <span class="icon-tile icon-tile--rose"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg></span>
+          <h3 class="feature-title">Ask in plain English</h3>
+          <p class="feature-text">Type a question and get a chart back. No SQL.</p>
+        </li>
+        <li class="panel feature">
+          <span class="icon-tile icon-tile--amber"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg></span>
+          <h3 class="feature-title">Self-hosted or cloud</h3>
+          <p class="feature-text">Run it on your own hardware, or let us run it for you.</p>
+        </li>
+        <li class="panel feature">
+          <span class="icon-tile icon-tile--orange"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></span>
+          <h3 class="feature-title">Audit everything</h3>
+          <p class="feature-text">Every view, edit and export is logged.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="section wrap" aria-labelledby="status-title">
+      <div class="status">
+        <h2 class="section-title" id="status-title">Status page, built in</h2>
+        <p class="section-sub">Publish a public status page from the same data your team already watches.</p>
+        <ul class="status-pills">
+          <li class="pill pill--success">Operational</li>
+          <li class="pill pill--warning">Degraded</li>
+          <li class="pill pill--error">Outage</li>
+          <li class="pill pill--info">Maintenance</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section wrap" id="pricing" aria-labelledby="pricing-title">
+      <div class="section-head">
+        <h2 class="section-title" id="pricing-title">Simple pricing</h2>
+        <p class="section-sub">Start free. Pay per editor when your team grows.</p>
+      </div>
+      <ul class="plans">
+        <li class="panel plan">
+          <div class="plan-head"><h3 class="plan-name">Hobby</h3></div>
+          <p class="plan-price"><span class="plan-amount">$0</span><span class="plan-unit">per month</span></p>
+          <ul class="plan-features">
+            <li class="plan-feature"><svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>1 editor</li>
+            <li class="plan-feature"><svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>3 dashboards</li>
+            <li class="plan-feature"><svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>7-day history</li>
+          </ul>
+          <a class="button button--secondary button--block" href="#">Start free</a>
+        </li>
+        <li class="panel plan plan--featured">
+          <div class="plan-head"><h3 class="plan-name">Team</h3><span class="tag">Most popular</span></div>
+          <p class="plan-price"><span class="plan-amount">$24</span><span class="plan-unit">per editor / month</span></p>
+          <ul class="plan-features">
+            <li class="plan-feature"><svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Unlimited dashboards</li>
+            <li class="plan-feature"><svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>90-day history</li>
+            <li class="plan-feature"><svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Alerts</li>
+          </ul>
+          <a class="button button--primary button--block" href="#">Get started</a>
+        </li>
+        <li class="panel plan">
+          <div class="plan-head"><h3 class="plan-name">Enterprise</h3></div>
+          <p class="plan-price"><span class="plan-amount">Custom</span><span class="plan-unit">tailored to your org</span></p>
+          <ul class="plan-features">
+            <li class="plan-feature"><svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>SSO</li>
+            <li class="plan-feature"><svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Audit log</li>
+            <li class="plan-feature"><svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Self-hosting</li>
+            <li class="plan-feature"><svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Support SLA</li>
+          </ul>
+          <a class="button button--secondary button--block" href="#">Contact sales</a>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer wrap">
+    <div class="footer-inner">
+      <span class="footer-copy">© 2026 Orbit Labs</span>
+      <span class="footer-sep footer-sep--first" aria-hidden="true">·</span>
+      <a class="footer-link focusable" href="#">Privacy</a>
+      <span class="footer-sep" aria-hidden="true">·</span>
+      <a class="footer-link focusable" href="#">Terms</a>
+      <span class="footer-sep" aria-hidden="true">·</span>
+      <a class="footer-link focusable" href="#">Status</a>
     </div>
-  </section>
+  </footer>
 
-  <div class="stats">
-    <div class="stat"><div class="num">4.2k</div><div class="label">Teams onboard</div></div>
-    <div class="stat"><div class="num">99.98%</div><div class="label">Uptime, trailing 90d</div></div>
-    <div class="stat"><div class="num">1.1B</div><div class="label">Events / month</div></div>
-    <div class="stat"><div class="num">&lt;80ms</div><div class="label">p50 query latency</div></div>
-  </div>
+  <script>
+    const menu = document.querySelector('.menu')
+    document.addEventListener('click', (event) => {
+      if (menu.open && (!menu.contains(event.target) || event.target.closest('.menu-panel a'))) menu.open = false
+    })
+    menu.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !menu.open) return
+      menu.open = false
+      menu.querySelector('summary').focus()
+    })
+  </script>
+  <script data-kit="theme-picker.js">
+(() => {
+  const storageKey = 'theme'
+  const root = document.documentElement
+  const themes = ['auto', 'light', 'dark']
+  const titles = { auto: 'Auto', light: 'Light', dark: 'Dark' }
+  const steps = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }
+  const shapes = {
+    auto: '<circle cx="12" cy="12" r="8" /><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none" />',
+    light: '<circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />',
+    dark: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />',
+    close: '<path d="M6 6l12 12M18 6L6 18" />',
+  }
+  const icon = (name, attributes = '') =>
+    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${attributes}>${shapes[name]}</svg>`
 
-  <section class="features">
-    <div class="card">
-      <div class="icon icon-a">◆</div>
-      <h3>Live by default</h3>
-      <p>Every chart streams — no manual refresh, no stale cache surprises.</p>
-    </div>
-    <div class="card">
-      <div class="icon icon-b">▣</div>
-      <h3>Composable views</h3>
-      <p>Drag any metric into any layout. Save it. Share the link.</p>
-    </div>
-    <div class="card">
-      <div class="icon icon-c">◈</div>
-      <h3>Team-aware alerts</h3>
-      <p>Route anomalies to the person who owns the metric, automatically.</p>
-    </div>
-  </section>
+  const currentTheme = () => (root.dataset.theme === 'light' || root.dataset.theme === 'dark' ? root.dataset.theme : 'auto')
 
-  <section class="statuses">
-    <span class="pill pill-success">All systems operational</span>
-    <span class="pill pill-info">Scheduled maintenance Thu 2am</span>
-    <span class="pill pill-warning">Elevated latency — us-east</span>
-    <span class="pill pill-error">Ingest paused — retrying</span>
-  </section>
+  function applyTheme(theme) {
+    const explicit = theme === 'light' || theme === 'dark'
+    if (explicit) root.dataset.theme = theme
+    else delete root.dataset.theme
+    try {
+      if (explicit) localStorage.setItem(storageKey, theme)
+      else localStorage.removeItem(storageKey)
+    } catch {}
+  }
 
-  <footer>Palette demo — built from the Satellite Nebula theme extraction · primary accent #AE50FE</footer>
+  const pickers = []
 
+  function mount(host, index) {
+    const optionsId = index === 0 ? 'theme-options' : `theme-options-${index + 1}`
+    host.removeAttribute('data-theme-picker')
+    host.className = 'theme-picker'
+    host.innerHTML = `
+      <button class="theme-picker-trigger" type="button" aria-expanded="false" aria-controls="${optionsId}">
+        <span class="theme-picker-icons">${[...themes, 'close'].map((name) => icon(name, ` data-icon="${name}"`)).join('')}</span>
+      </button>
+      <div class="theme-picker-options" id="${optionsId}" role="group" aria-label="Theme" inert>
+        ${themes.map((value) => `<button class="theme-picker-option" type="button" value="${value}" title="${titles[value]}">${icon(value)}<span class="visually-hidden">${titles[value]}</span></button>`).join('')}
+      </div>`
+    const trigger = host.querySelector('.theme-picker-trigger')
+    const panel = host.querySelector('.theme-picker-options')
+    let open = false
+    let closeTimer = 0
+
+    function render() {
+      const theme = currentTheme()
+      trigger.setAttribute('aria-label', `Theme: ${titles[theme]}`)
+      for (const option of panel.children) option.setAttribute('aria-pressed', String(option.value === theme))
+    }
+
+    function show(next, { returnFocus = false } = {}) {
+      clearTimeout(closeTimer)
+      open = next
+      if (open) host.dataset.open = 'true'
+      else delete host.dataset.open
+      trigger.setAttribute('aria-expanded', String(open))
+      panel.inert = !open
+      if (open) {
+        panel.querySelector('[aria-pressed="true"]')?.focus()
+        document.addEventListener('pointerdown', closeOnPointerOutside)
+      } else {
+        document.removeEventListener('pointerdown', closeOnPointerOutside)
+        if (returnFocus) trigger.focus()
+      }
+    }
+
+    function closeOnPointerOutside(event) {
+      if (!host.contains(event.target)) show(false)
+    }
+
+    trigger.addEventListener('click', () => show(!open))
+    panel.addEventListener('click', (event) => {
+      const option = event.target.closest('.theme-picker-option')
+      if (!option) return
+      applyTheme(option.value)
+      pickers.forEach((picker) => picker.render())
+      closeTimer = window.setTimeout(() => show(false, { returnFocus: true }), 200)
+    })
+    host.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && open) return show(false, { returnFocus: true })
+      const step = steps[event.key]
+      const options = [...panel.children]
+      const index = options.indexOf(document.activeElement)
+      if (step === undefined || index === -1) return
+      event.preventDefault()
+      options[(index + step + options.length) % options.length].focus()
+    })
+    host.addEventListener('focusout', (event) => {
+      if (event.relatedTarget !== null && !host.contains(event.relatedTarget)) show(false)
+    })
+
+    render()
+    pickers.push({ render })
+  }
+
+  document.querySelectorAll('[data-theme-picker]').forEach(mount)
+})()
+</script>
 </body>
 </html>

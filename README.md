@@ -3,23 +3,50 @@
 A dark colour palette: a violet ground, a purple primary accent, a warm orange
 counterpoint and a spread of neon secondaries. It started as the "Satellite Nebula"
 variant of a VS Code theme, and every colour is named for its role rather than for an
-editor widget, so the same look carries over to web pages, dashboards and apps.
+editor widget, so the same look carries over to web pages, dashboards and apps. The
+example pages put its accents on neutral grey surfaces, on the web and on iPhone, in
+light and dark.
 
-![The example dashboard: a sidebar, stat cards, a table of deployments with status tags, and an activity feed](docs/example-dashboard.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/example-dashboard-dark.png">
+  <img alt="The example dashboard: a sidebar, an alert, stat cards, a requests chart, a table of deployments with status tags, and an activity feed" src="docs/example-dashboard-light.png">
+</picture>
 
 *[`example-dashboard.html`](example-dashboard.html)*
 
-![The example landing page: navigation, a hero with primary and secondary buttons, a stats band, feature cards and status pills](docs/example-landing.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/example-landing-dark.png">
+  <img alt="The example landing page: navigation, a hero with primary and secondary buttons, a dashboard preview, a stats band, feature cards, status pills and pricing" src="docs/example-landing-light.png">
+</picture>
 
 *[`example-landing.html`](example-landing.html)*
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/example-ios-dark.png">
+  <img alt="The example iOS app: four iPhone screens showing the Today tab's summary cards, an alert's detail sheet, an alert dialog and a context menu" src="docs/example-ios-light.png">
+</picture>
+
+*[`example-ios.html`](example-ios.html)*
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/example-components-dark.png">
+  <img alt="The top of the components page: a list of components, and the buttons with their variants and disabled states" src="docs/example-components-light.png">
+</picture>
+
+*[`example-components.html`](example-components.html)*
 
 ## What's here
 
 | Path | What it is |
 | --- | --- |
-| [`color-palette.json`](color-palette.json) | The palette, and the source of truth for every colour |
-| [`example-dashboard.html`](example-dashboard.html), [`example-landing.html`](example-landing.html) | The sample pages above, each a single self-contained file |
+| [`color-palette.json`](color-palette.json) | The palette, and the source of truth for its colours |
+| [`example-dashboard.html`](example-dashboard.html), [`example-landing.html`](example-landing.html) | A sample dashboard and landing page |
+| [`example-ios.html`](example-ios.html) | A sample iPhone app, drawn as four screens with native iOS controls |
+| [`example-components.html`](example-components.html) | Every control the web pages use, each with a live demo and the props its component takes |
+| [`kit/`](kit) | The tokens, component styles and theme picker the example pages share |
 | [`obsidian/`](obsidian/README.md) | An Obsidian theme generated from the palette, with its own README |
+
+Each example page is a single self-contained file, with its own copy of the kit.
 
 ## Using the palette
 
@@ -39,48 +66,81 @@ The palette isn't a package or a stylesheet. Take the colours from
   need many distinct colours.
 
 Each colour's `use` says what it's for, and the `usageNotes` at the end of the file
-explain how the groups work together. The example pages define the colours they use as
-CSS custom properties (`--surface-base`, `--accent-primary-deep`, `--syn-cyan` and so
-on), which is a good block to start from.
+explain how the groups work together.
+
+The palette is dark only, on violet surfaces. The example pages pair it with neutral
+grey surfaces and a light mode, the way [Pupload](https://github.com/gcrevell/pupload-server)'s
+web pages do. [`kit/tokens.css`](kit/tokens.css) defines their colours as CSS custom
+properties, each a `light-dark()` pair, and is a good block to start from:
+
+- The dark values of the text, accent, state and neon (`--syn-*`) colours are the
+  palette's.
+- The surfaces (`--surface-page`, `--surface-panel`, `--surface-raised` and
+  `--surface-sunken`), the borders and every light value are the kit's own, and aren't
+  in the palette. In light mode, `--accent-primary` is the palette's `primaryDeep`.
 
 ## Design rules
 
 The example pages follow these rules. Keep them in anything built on the palette.
 
-- **Elevation is the surface ramp plus a 1px border.** The page sits on
-  `surface.base`, and cards and panels a step up on `surface.canvas`, edged with a 1px
-  `border.default`. Nothing has a shadow.
-- **Nothing animates.** There are no transitions or keyframes, so hover states snap.
+- **Light and dark.** Pages follow the system's setting, and the theme picker at the
+  top right overrides it. The choice is saved in `localStorage` as `theme`, so it
+  carries across the pages.
+- **Elevation is a surface step plus a 1px border.** The page sits on
+  `--surface-page`, and cards and panels on `--surface-panel`, edged with a 1px
+  `--border-default`. Nothing has a shadow, except on the iOS page, which keeps iOS's
+  own shadows on sheets, menus and the tab bar.
 - **The primary button rests on `accent.primaryDeep` and brightens to
   `accent.primary` on hover**, the reverse of the usual darken-on-hover. The secondary
-  button is transparent, with `text.secondary` and a 1px `border.default` that turn
-  `text.primary` and `border.muted` on hover.
-- **Pills, tags, chips and icon tiles are tints:** their colour at 15–20% opacity,
-  under text in the full colour.
-- **There are no form controls.** The examples style buttons, but no text inputs,
-  selects, checkboxes or toggles, so a project that needs them builds its own from the
-  rules above.
+  button is a purple outline and text on no fill, and takes a 12% purple tint on
+  hover. The danger and danger-secondary buttons are the same in the error red. In dark
+  mode, a disabled button turns flat grey.
+- **Pills, tags, chips, alerts and icon tiles are tints:** their colour at 15% opacity,
+  under text in the full colour. The iOS page's small icon tiles and avatar use 18%.
+- **Touch comes first.** Controls are at least 44px tall, text fields use 16px text so
+  iOS doesn't zoom into them, and hover styles sit inside `@media (hover: hover)` so
+  they don't stick after a tap.
+- **Only controls move.** The select, action menu, popover, tabs, toasts, segmented
+  control, switches and progress bars animate as they open, slide or change, and so
+  does the theme picker. Hover states snap. With reduced motion on, everything stops
+  except the spinner, which slows down.
+- **Build from the components page.** It has every control the web pages use, from
+  buttons and text fields to selects, dialogs and toasts. A new page uses those rather
+  than drawing its own.
 
 ## Checking a change
 
-The colours are copied, not imported. A colour change goes into `color-palette.json`,
-the `:root` block of each example page, and `obsidian/theme.css`
-([its README](obsidian/README.md#structure-of-themecss) says where). Projects built on
-the palette keep their own copies too.
+The colours are copied, not imported. A colour change goes into `color-palette.json`
+if the colour is one of the palette's, [`kit/tokens.css`](kit/tokens.css), and
+`obsidian/theme.css` ([its README](obsidian/README.md#structure-of-themecss) says
+where). Projects built on the palette keep their own copies too.
 
-Open the example pages in a browser and look them over. On macOS:
+Each example page carries a copy of the kit in its `<style data-kit>` and
+`<script data-kit>` blocks. After changing anything in `kit/`, copy it into the pages.
+This needs Node.js:
 
 ```sh
-open example-dashboard.html example-landing.html
+node kit/inline.mjs example-*.html
 ```
 
-If the change alters how they look, retake the screenshots. This needs Node.js, and
-drives your installed Chrome headlessly at 1440 × 900 and 2x, capturing the full page:
+Open the example pages in a browser and look them over, in light and dark, and at a
+phone's width as well as a laptop's. On macOS:
 
 ```sh
-for page in example-dashboard example-landing; do
+open example-*.html
+```
+
+If the change alters how they look, retake the screenshots. This drives your installed
+Chrome headlessly at 1512 × 982 and 2x, a 14" MacBook Pro's screen, in light and dark:
+
+```sh
+for scheme in light dark; do
+  for page in example-dashboard example-landing example-ios; do
+    npx playwright-core@1.64.1 screenshot --channel chrome --device "Desktop Chrome HiDPI" \
+      --viewport-size 1512,982 --color-scheme $scheme --full-page "$page.html" "docs/$page-$scheme.png"
+  done
   npx playwright-core@1.64.1 screenshot --channel chrome --device "Desktop Chrome HiDPI" \
-    --viewport-size 1440,900 --full-page "$page.html" "docs/$page.png"
+    --viewport-size 1512,982 --color-scheme $scheme example-components.html "docs/example-components-$scheme.png"
 done
 ```
 
@@ -91,6 +151,8 @@ To check the Obsidian theme, install it in a vault as
 
 - [dotfiles](https://github.com/gcrevell/dotfiles): its Claude Code theme and status
   line, and the zsh prompt.
+- [Pupload](https://github.com/gcrevell/pupload-server): its web pages, which the example
+  pages share their surfaces, light mode and controls with.
 
 ## License
 
