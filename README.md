@@ -43,7 +43,7 @@ editor widget. The example pages show it on the web and on iPhone.
 | [`example-dashboard.html`](example-dashboard.html), [`example-landing.html`](example-landing.html) | A sample dashboard and landing page |
 | [`example-ios.html`](example-ios.html) | A sample iPhone app, drawn as four screens with native iOS controls |
 | [`example-components.html`](example-components.html) | Every control the web pages use, each with a live demo and the props its component takes |
-| [`obsidian/`](obsidian/README.md) | An Obsidian theme built on the palette's earlier violet surfaces, with its own README |
+| [`app themes/`](app%20themes) | The palette as themes for other apps: [`obsidian/`](app%20themes/obsidian/README.md), an Obsidian theme on the earlier violet surfaces, [`xcode/`](app%20themes/xcode), an Xcode color theme, and [`t3/`](app%20themes/t3/README.md), a T3 Code theme in dark and light on the grey surfaces |
 
 Each example page is a single self-contained file, with its own copy of the kit.
 
@@ -77,7 +77,7 @@ colours as CSS custom properties, each a `light-dark()` pair named after the pal
 The surfaces were once a dark violet ramp, from the VS Code theme the palette started
 as. Grey surfaces replaced it, the way [Pupload](https://github.com/gcrevell/pupload-server)'s
 web pages look, along with a light mode. The Obsidian theme and the Xcode theme in
-[`apps/`](apps) still use the violet ramp.
+[`app themes/`](app%20themes) still use the violet ramp.
 
 ## Design rules
 
@@ -115,8 +115,8 @@ The example pages follow these rules. Keep them in anything built on the palette
 
 The colours are copied, not imported. A colour change goes into both
 `color-palette.json` and [`kit/tokens.css`](kit/tokens.css), which hold the same
-colours, and into `obsidian/theme.css` if the theme uses that colour
-([its README](obsidian/README.md#structure-of-themecss) says where). Projects built on
+colours, and into `app themes/obsidian/theme.css` if the theme uses that colour
+([its README](app%20themes/obsidian/README.md#structure-of-themecss) says where). Projects built on
 the palette keep their own copies too.
 
 Each example page carries a copy of the kit in its `<style data-kit>` and
@@ -149,7 +149,7 @@ done
 ```
 
 To check the Obsidian theme, install it in a vault as
-[its README](obsidian/README.md#install) describes.
+[its README](app%20themes/obsidian/README.md#install) describes.
 
 ## Used by
 
