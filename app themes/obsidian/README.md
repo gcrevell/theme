@@ -1,7 +1,7 @@
 # Satellite Nebula — Obsidian theme
 
 A dark Obsidian theme generated from the dark values in
-[`../color-palette.json`](../color-palette.json), the "Satellite Nebula" palette
+[`../color-palette.json`](../../color-palette.json), the "Satellite Nebula" palette
 extracted from `theme-satellite-2.19.0.vsix`. It keeps the violet surfaces and borders
 the palette had before grey ones replaced them.
 
@@ -24,7 +24,7 @@ the `name` in `manifest.json`:
 ```sh
 # from the repo root
 mkdir -p "/path/to/vault/.obsidian/themes/Satellite Nebula"
-cp obsidian/manifest.json obsidian/theme.css "/path/to/vault/.obsidian/themes/Satellite Nebula/"
+cp "app themes/obsidian/manifest.json" "app themes/obsidian/theme.css" "/path/to/vault/.obsidian/themes/Satellite Nebula/"
 ```
 
 Then in Obsidian: **Settings → Appearance → Themes → Satellite Nebula**, and set
@@ -33,7 +33,7 @@ Then in Obsidian: **Settings → Appearance → Themes → Satellite Nebula**, a
 For live editing while you tweak `theme.css`, symlink instead of copying:
 
 ```sh
-ln -s "$(pwd)/obsidian" "/path/to/vault/.obsidian/themes/Satellite Nebula"
+ln -s "$(pwd)/app themes/obsidian" "/path/to/vault/.obsidian/themes/Satellite Nebula"
 ```
 
 Obsidian picks up CSS changes on save; use **Ctrl/Cmd+P → Reload app without saving**
