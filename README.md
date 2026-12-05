@@ -43,7 +43,7 @@ editor widget. The example pages show it on the web and on iPhone.
 | [`example-dashboard.html`](example-dashboard.html), [`example-landing.html`](example-landing.html) | A sample dashboard and landing page |
 | [`example-ios.html`](example-ios.html) | A sample iPhone app, drawn as four screens with native iOS controls |
 | [`example-components.html`](example-components.html) | Every control the web pages use, each with a live demo and the props its component takes |
-| [`app themes/`](app%20themes) | The palette as themes for other apps: [`obsidian/`](app%20themes/obsidian/README.md), an Obsidian theme on the gray surfaces, [`xcode/`](app%20themes/xcode), an Xcode color theme, and [`t3/`](app%20themes/t3/README.md), a T3 Code theme in dark and light on the grey surfaces |
+| [`app themes/`](app%20themes) | The palette as themes for other apps: [`obsidian/`](app%20themes/obsidian/README.md), an Obsidian theme in dark and light on the gray surfaces, [`xcode/`](app%20themes/xcode), an Xcode color theme, and [`t3/`](app%20themes/t3/README.md), a T3 Code theme in dark and light on the grey surfaces |
 
 Each example page is a single self-contained file, with its own copy of the kit.
 

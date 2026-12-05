@@ -11,8 +11,7 @@
    1. Raw palette
    -------------------------------------------------------------------------- */
 
-.theme-dark,
-.theme-light {
+.theme-dark {
   --sn-page: #1c1c1f;
   --sn-panel: #252529;
   --sn-raised: #2e2e33;
@@ -72,6 +71,66 @@
   --sn-shadow: rgb(0 0 0 / 0.4);
 }
 
+.theme-light {
+  --sn-page: #f2f2f4;
+  --sn-panel: #ffffff;
+  --sn-raised: #e9e9ed;
+  --sn-sunken: #f7f7f9;
+
+  --sn-border: #d9d8df;
+  --sn-border-muted: #a9a7b6;
+
+  --sn-text: #1a1824;
+  --sn-text-secondary: #4a4759;
+  --sn-text-muted: #6b6880;
+  --sn-on-accent: #eeedf9;
+  --sn-on-state: #ffffff;
+  --sn-link: #7209b7;
+
+  --sn-accent: #7209b7;
+  --sn-accent-rgb: 114, 9, 183;
+  --sn-accent-deep: #7209b7;
+  --sn-accent-hover: #ae50fe;
+  --sn-accent-warm: #b53c07;
+  --sn-accent-warm-rgb: 181, 60, 7;
+  --accent-h: 276;
+  --accent-s: 91%;
+  --accent-l: 38%;
+
+  --sn-error: #c62839;
+  --sn-error-rgb: 198, 40, 57;
+  --sn-error-alt: #e65358;
+  --sn-warning: #8f4f00;
+  --sn-warning-rgb: 143, 79, 0;
+  --sn-warning-alt: #aa7f01;
+  --sn-info: #2a5fc4;
+  --sn-info-rgb: 42, 95, 196;
+  --sn-info-alt: #5d83df;
+  --sn-success: #1b7a36;
+  --sn-success-rgb: 27, 122, 54;
+  --sn-success-alt: #039960;
+
+  --sn-cyan: #00709c;
+  --sn-cyan-rgb: 0, 112, 156;
+  --sn-teal: #00756d;
+  --sn-mint: #00643d;
+  --sn-lavender: #7b3fcc;
+  --sn-amber: #776800;
+  --sn-amber-rgb: 119, 104, 0;
+  --sn-rose: #b22f6f;
+  --sn-lime: #4f7300;
+  --sn-steel: #3d6a80;
+  --sn-magenta: #a0259a;
+  --sn-magenta-rgb: 160, 37, 154;
+  --sn-gold: #8a5f01;
+  --sn-salmon: #a25033;
+  --sn-jade: #017754;
+  --sn-periwinkle: #4a55d0;
+
+  --sn-scrim: rgb(26 24 36 / 0.32);
+  --sn-shadow: rgb(26 24 36 / 0.12);
+}
+
 /* --------------------------------------------------------------------------
    2. Named color hooks (drive Obsidian's own derived colors)
    -------------------------------------------------------------------------- */
@@ -99,7 +158,8 @@ body {
    3. Semantic variables
    -------------------------------------------------------------------------- */
 
-.theme-dark {
+.theme-dark,
+.theme-light {
   /* 00 is the note's background, 20 the sidebars', 100 the strongest text */
   --color-base-00: var(--sn-panel);
   --color-base-05: var(--sn-sunken);
@@ -154,6 +214,9 @@ body {
   --interactive-accent: var(--sn-accent-deep);
   --interactive-accent-hover: var(--sn-accent-hover);
   --interactive-accent-hsl: var(--accent-h), var(--accent-s), var(--accent-l);
+  --color-accent: var(--sn-accent);
+  --color-accent-1: var(--sn-accent-hover);
+  --color-accent-2: var(--sn-accent-hover);
 
   --shadow-s: 0 1px 2px var(--sn-shadow);
   --shadow-l: 0 8px 28px var(--sn-shadow);
@@ -267,28 +330,12 @@ body {
   --pdf-thumbnail-shadow: none;
 }
 
-/* Light mode: this theme is dark only, so keep Obsidian's own light
-   base scale and only carry over the brand accent + named hues. */
-.theme-light {
-  --text-accent: var(--sn-accent-deep);
-  --text-accent-hover: var(--sn-accent);
-  --interactive-accent: var(--sn-accent);
-  --interactive-accent-hover: var(--sn-accent-deep);
-  --blockquote-border-color: var(--sn-accent);
-  --h1-color: var(--sn-accent-deep);
-  --h2-color: #067f6e;
-  --h3-color: #0a6e7d;
-  --h4-color: #1a7f55;
-  --h5-color: #9a6a00;
-  --h6-color: #c2415c;
-  --link-external-color: #0a7f8d;
-}
-
 /* --------------------------------------------------------------------------
    4. Callouts — mapped onto the state + syntax hues
    -------------------------------------------------------------------------- */
 
-.theme-dark {
+.theme-dark,
+.theme-light {
   --callout-default: var(--sn-accent);
   --callout-info: var(--sn-info);
   --callout-summary: var(--sn-cyan);
