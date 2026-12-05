@@ -309,67 +309,67 @@ body {
    5. Editor & reading view
    -------------------------------------------------------------------------- */
 
-.theme-dark .cm-s-obsidian .cm-active.cm-line,
-.theme-dark .markdown-source-view.mod-cm6 .cm-active.cm-line {
+:is(.theme-dark, .theme-light) .cm-s-obsidian .cm-active.cm-line,
+:is(.theme-dark, .theme-light) .markdown-source-view.mod-cm6 .cm-active.cm-line {
   background-color: color-mix(in srgb, var(--sn-raised) 50%, transparent);
 }
 
-.theme-dark .cm-s-obsidian .cm-line .cm-hmd-frontmatter,
-.theme-dark .cm-s-obsidian .cm-hmd-frontmatter {
+:is(.theme-dark, .theme-light) .cm-s-obsidian .cm-line .cm-hmd-frontmatter,
+:is(.theme-dark, .theme-light) .cm-s-obsidian .cm-hmd-frontmatter {
   color: var(--sn-text-muted);
 }
 
-.theme-dark .cm-s-obsidian .cm-cursor,
-.theme-dark .markdown-source-view .cm-cursorLayer .cm-cursor-primary {
+:is(.theme-dark, .theme-light) .cm-s-obsidian .cm-cursor,
+:is(.theme-dark, .theme-light) .markdown-source-view .cm-cursorLayer .cm-cursor-primary {
   border-left-color: var(--sn-accent);
 }
 
-.theme-dark .cm-s-obsidian span.cm-search-match,
-.theme-dark .document-search-container .cm-searchMatch {
+:is(.theme-dark, .theme-light) .cm-s-obsidian span.cm-search-match,
+:is(.theme-dark, .theme-light) .document-search-container .cm-searchMatch {
   background-color: var(--text-highlight-bg);
 }
-.theme-dark .cm-s-obsidian span.cm-search-match-selected,
-.theme-dark .document-search-container .cm-searchMatch-selected {
+:is(.theme-dark, .theme-light) .cm-s-obsidian span.cm-search-match-selected,
+:is(.theme-dark, .theme-light) .document-search-container .cm-searchMatch-selected {
   background-color: var(--text-highlight-bg-active);
 }
 
-.theme-dark .cm-s-obsidian .cm-hmd-internal-link,
-.theme-dark .markdown-rendered a.internal-link {
+:is(.theme-dark, .theme-light) .cm-s-obsidian .cm-hmd-internal-link,
+:is(.theme-dark, .theme-light) .markdown-rendered a.internal-link {
   color: var(--sn-link);
   text-decoration-color: color-mix(in srgb, var(--sn-link) 40%, transparent);
 }
-.theme-dark .markdown-rendered a.internal-link:hover {
+:is(.theme-dark, .theme-light) .markdown-rendered a.internal-link:hover {
   color: var(--sn-accent-hover);
 }
-.theme-dark .cm-s-obsidian .cm-url,
-.theme-dark .cm-s-obsidian .cm-link {
+:is(.theme-dark, .theme-light) .cm-s-obsidian .cm-url,
+:is(.theme-dark, .theme-light) .cm-s-obsidian .cm-link {
   color: var(--sn-cyan);
 }
 
-.theme-dark .markdown-rendered mark,
-.theme-dark .cm-s-obsidian .cm-highlight {
+:is(.theme-dark, .theme-light) .markdown-rendered mark,
+:is(.theme-dark, .theme-light) .cm-s-obsidian .cm-highlight {
   background-color: var(--text-highlight-bg);
   color: var(--sn-text);
 }
 
-.theme-dark .markdown-rendered blockquote {
+:is(.theme-dark, .theme-light) .markdown-rendered blockquote {
   background-color: color-mix(in srgb, var(--sn-accent) 10%, transparent);
   border-radius: 0 4px 4px 0;
   padding: 2px 16px;
 }
 
-.theme-dark .markdown-rendered code:not([class*="language-"]),
-.theme-dark .cm-s-obsidian .cm-inline-code {
+:is(.theme-dark, .theme-light) .markdown-rendered code:not([class*="language-"]),
+:is(.theme-dark, .theme-light) .cm-s-obsidian .cm-inline-code {
   color: var(--sn-lavender);
   background-color: color-mix(in srgb, var(--sn-accent) 10%, transparent);
 }
 
-.theme-dark .markdown-rendered hr {
+:is(.theme-dark, .theme-light) .markdown-rendered hr {
   border-top: 1px solid var(--sn-border);
 }
 
-.theme-dark .markdown-rendered li.task-list-item[data-task="x"],
-.theme-dark .markdown-rendered li.task-list-item[data-task="X"] {
+:is(.theme-dark, .theme-light) .markdown-rendered li.task-list-item[data-task="x"],
+:is(.theme-dark, .theme-light) .markdown-rendered li.task-list-item[data-task="X"] {
   color: var(--sn-text-muted);
   text-decoration-color: var(--sn-border-muted);
 }
@@ -378,48 +378,48 @@ body {
    6. Code blocks — Prism tokens beyond Obsidian's built-in --code-* hooks
    -------------------------------------------------------------------------- */
 
-.theme-dark .token.number,
-.theme-dark .token.boolean,
-.theme-dark .token.constant,
-.theme-dark .cm-s-obsidian .cm-number {
+:is(.theme-dark, .theme-light) .token.number,
+:is(.theme-dark, .theme-light) .token.boolean,
+:is(.theme-dark, .theme-light) .token.constant,
+:is(.theme-dark, .theme-light) .cm-s-obsidian .cm-number {
   color: var(--sn-accent-warm);
 }
 
-.theme-dark .token.class-name,
-.theme-dark .token.builtin,
-.theme-dark .cm-s-obsidian .cm-type {
+:is(.theme-dark, .theme-light) .token.class-name,
+:is(.theme-dark, .theme-light) .token.builtin,
+:is(.theme-dark, .theme-light) .cm-s-obsidian .cm-type {
   color: var(--sn-teal);
 }
 
-.theme-dark .token.regex,
-.theme-dark .token.char {
+:is(.theme-dark, .theme-light) .token.regex,
+:is(.theme-dark, .theme-light) .token.char {
   color: var(--sn-lime);
 }
 
-.theme-dark .token.selector,
-.theme-dark .token.attr-name {
+:is(.theme-dark, .theme-light) .token.selector,
+:is(.theme-dark, .theme-light) .token.attr-name {
   color: var(--sn-rose);
 }
 
-.theme-dark .token.variable,
-.theme-dark .token.symbol {
+:is(.theme-dark, .theme-light) .token.variable,
+:is(.theme-dark, .theme-light) .token.symbol {
   color: var(--sn-lavender);
 }
 
-.theme-dark .token.deleted {
+:is(.theme-dark, .theme-light) .token.deleted {
   color: var(--sn-error-alt);
 }
 
-.theme-dark .token.inserted {
+:is(.theme-dark, .theme-light) .token.inserted {
   color: var(--sn-success-alt);
 }
 
-.theme-dark .token.changed {
+:is(.theme-dark, .theme-light) .token.changed {
   color: var(--sn-warning-alt);
 }
 
-.theme-dark pre[class*="language-"],
-.theme-dark .markdown-rendered pre {
+:is(.theme-dark, .theme-light) pre[class*="language-"],
+:is(.theme-dark, .theme-light) .markdown-rendered pre {
   border: 1px solid var(--sn-border);
   border-radius: 6px;
 }
@@ -428,36 +428,36 @@ body {
    7. Chrome: sidebar, tabs, status bar
    -------------------------------------------------------------------------- */
 
-.theme-dark .workspace-tab-header.is-active {
+:is(.theme-dark, .theme-light) .workspace-tab-header.is-active {
   box-shadow: inset 0 -2px 0 0 var(--sn-accent);
 }
 
-.theme-dark .nav-file-title.is-active,
-.theme-dark .nav-folder-title.is-active {
+:is(.theme-dark, .theme-light) .nav-file-title.is-active,
+:is(.theme-dark, .theme-light) .nav-folder-title.is-active {
   box-shadow: inset 2px 0 0 0 var(--sn-accent);
 }
 
-.theme-dark .workspace-ribbon {
+:is(.theme-dark, .theme-light) .workspace-ribbon {
   border-color: var(--sn-border);
 }
 
-.theme-dark .status-bar {
+:is(.theme-dark, .theme-light) .status-bar {
   border-top: 1px solid var(--sn-border);
 }
 
-.theme-dark .nav-folder-title-content {
+:is(.theme-dark, .theme-light) .nav-folder-title-content {
   color: var(--sn-text-secondary);
 }
 
-.theme-dark .search-result-file-title {
+:is(.theme-dark, .theme-light) .search-result-file-title {
   color: var(--sn-cyan);
 }
-.theme-dark .search-result-file-matched-text {
+:is(.theme-dark, .theme-light) .search-result-file-matched-text {
   background-color: var(--text-highlight-bg);
   color: var(--sn-text);
 }
 
-.theme-dark .tree-item-flair {
+:is(.theme-dark, .theme-light) .tree-item-flair {
   color: var(--sn-text-muted);
   background-color: var(--sn-raised);
 }
@@ -466,8 +466,8 @@ body {
    8. Tags — pill-shaped, tinted with the brand accent
    -------------------------------------------------------------------------- */
 
-.theme-dark .markdown-rendered a.tag,
-.theme-dark .cm-s-obsidian .cm-hashtag {
+:is(.theme-dark, .theme-light) .markdown-rendered a.tag,
+:is(.theme-dark, .theme-light) .cm-s-obsidian .cm-hashtag {
   border: 1px solid var(--tag-border-color);
   border-radius: 12px;
 }
@@ -476,20 +476,20 @@ body {
    9. Graph & canvas
    -------------------------------------------------------------------------- */
 
-.theme-dark .graph-view.color-fill-focused {
+:is(.theme-dark, .theme-light) .graph-view.color-fill-focused {
   color: var(--sn-accent);
 }
-.theme-dark .graph-view.color-arrow {
+:is(.theme-dark, .theme-light) .graph-view.color-arrow {
   color: var(--sn-border-muted);
 }
-.theme-dark .graph-view.color-circle {
+:is(.theme-dark, .theme-light) .graph-view.color-circle {
   color: var(--sn-accent-deep);
 }
 
-.theme-dark .canvas-node-container {
+:is(.theme-dark, .theme-light) .canvas-node-container {
   border-color: var(--sn-border);
 }
-.theme-dark .canvas-node.is-focused .canvas-node-container {
+:is(.theme-dark, .theme-light) .canvas-node.is-focused .canvas-node-container {
   box-shadow: 0 0 0 2px var(--sn-accent);
 }
 
@@ -497,35 +497,35 @@ body {
    10. Misc polish
    -------------------------------------------------------------------------- */
 
-.theme-dark ::selection {
+:is(.theme-dark, .theme-light) ::selection {
   background-color: var(--text-selection);
 }
 
-.theme-dark .suggestion-item.is-selected,
-.theme-dark .menu-item:hover:not(.is-disabled):not(.is-label) {
+:is(.theme-dark, .theme-light) .suggestion-item.is-selected,
+:is(.theme-dark, .theme-light) .menu-item:hover:not(.is-disabled):not(.is-label) {
   background-color: var(--sn-raised);
 }
 
-.theme-dark button.mod-cta {
+:is(.theme-dark, .theme-light) button.mod-cta {
   color: var(--sn-on-accent);
   background-color: var(--sn-accent-deep);
 }
-.theme-dark button.mod-cta:hover {
+:is(.theme-dark, .theme-light) button.mod-cta:hover {
   background-color: var(--sn-accent-hover);
 }
 
-.theme-dark button.mod-warning {
+:is(.theme-dark, .theme-light) button.mod-warning {
   background-color: var(--sn-error);
   color: var(--sn-on-state);
 }
 
-.theme-dark .mod-root .workspace-tab-header-container {
+:is(.theme-dark, .theme-light) .mod-root .workspace-tab-header-container {
   border-bottom: 1px solid var(--sn-border);
 }
 
-.theme-dark .menu,
-.theme-dark .modal,
-.theme-dark .prompt,
-.theme-dark .suggestion-container {
+:is(.theme-dark, .theme-light) .menu,
+:is(.theme-dark, .theme-light) .modal,
+:is(.theme-dark, .theme-light) .prompt,
+:is(.theme-dark, .theme-light) .suggestion-container {
   border: 1px solid var(--sn-border);
 }
