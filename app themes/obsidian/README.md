@@ -1,13 +1,17 @@
 # Satellite Nebula — Obsidian theme
 
-A dark Obsidian theme generated from the dark values in
-[`../color-palette.json`](../../color-palette.json), the "Satellite Nebula" palette
-extracted from `theme-satellite-2.19.0.vsix`. It keeps the violet surfaces and borders
-the palette had before grey ones replaced them.
+A dark Obsidian theme built from the dark values in
+[`color-palette.json`](../../color-palette.json): gray surfaces and borders, `#AE50FE`
+purple as the brand accent, `#FF580C` orange as a warm counterpoint, and the palette's
+neon spread (cyan, teal, mint, lavender, amber, rose, …) for heading levels, callouts,
+tags and code syntax.
 
-Dark violet ground, `#AE50FE` violet as the brand accent, `#FF580C` coral kept as a
-warm counterpoint, and the palette's neon spread (cyan, teal, mint, lavender, amber,
-rose, …) used for heading levels, callouts, tags and code syntax.
+- **Surfaces:** `surface.page` is the sidebars, ribbon, title bar and status bar;
+  `surface.panel` is the note, modals and menus; `surface.raised` is hover and
+  selected states; `surface.sunken` is code blocks and text fields.
+- **Accent:** filled controls (buttons, checkboxes, toggles) rest on
+  `accent.primaryDeep` and brighten to `accent.primaryHover`. Links and tags use
+  `syntax.lavender`, since `accent.primary` is short of AA for small text on a panel.
 
 ## Files
 
@@ -41,13 +45,12 @@ if a change doesn't appear.
 
 ## Structure of `theme.css`
 
-1. **Raw palette** — the palette's dark text, accent, state and syntax colours as
-   `--sn-*` variables, plus its earlier violet surfaces and borders.
-2. **Accent hooks** — `--accent-h/s/l` (272° 99% 65%, i.e. `#AE50FE`) plus Obsidian's
-   named `--color-red/orange/yellow/green/cyan/blue/purple/pink` so features that
-   derive their own shades stay on-palette.
-3. **Dark mode** — the `--color-base-00…100` scale and all semantic variables.
-4. **Callouts** — state and syntax hues mapped onto the twelve callout types.
+1. **Raw palette** — the palette's colors as `--sn-*` variables, with `--accent-h/s/l`
+   (272° 99% 65%, i.e. `#AE50FE`) so Obsidian's derived accent shades stay on-palette.
+2. **Named color hooks** — Obsidian's `--color-red/orange/yellow/green/cyan/blue/purple/pink`.
+3. **Semantic variables** — the `--color-base-00…100` scale and Obsidian's semantic
+   variables, all pointing at `--sn-*`.
+4. **Callouts** — state and syntax hues mapped onto the callout types.
 5. **Editor & reading view**, **code blocks**, **chrome**, **tags**, **graph/canvas**,
    **misc polish**.
 
