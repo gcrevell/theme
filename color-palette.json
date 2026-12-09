@@ -1,6 +1,6 @@
 {
   "$meta": {
-    "source": "theme-satellite-2.19.0.vsix — \"Satellite Nebula\" variant, for the text, accent, state and syntax colours' dark values. The grey surfaces, the borders and the light values were added for the example pages, to match Pupload's web pages.",
+    "source": "theme-satellite-2.19.0.vsix — \"Satellite Nebula\" variant, for the text, accent, state and syntax colours' dark values. The grey surfaces, the borders and the light values were added for the example pages, to match Pawlaroid's web pages.",
     "description": "Semantic color palette, named by role rather than by UI widget, and the source of truth for the design language's colours. Each color has a dark and a light value. kit/tokens.css holds the same colors as CSS custom properties.",
     "character": "Neutral grey surfaces in light and dark, with a purple primary accent, a warm orange secondary accent kept from the original theme, and a spread of saturated neon hues (cyan, teal, lime, lavender, amber, rose) used for variety/data-viz."
   },
