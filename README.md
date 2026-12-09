@@ -75,7 +75,7 @@ colours as CSS custom properties, each a `light-dark()` pair named after the pal
 `surface.page` is `--surface-page`, and `syntax.cyan` is `--syn-cyan`.
 
 The surfaces were once a dark violet ramp, from the VS Code theme the palette started
-as. Grey surfaces replaced it, the way [Pupload](https://github.com/gcrevell/pupload-server)'s
+as. Grey surfaces replaced it, the way [Pawlaroid](https://github.com/gcrevell/pawlaroid-server)'s
 web pages look, along with a light mode. The Xcode theme in
 [`app themes/`](app%20themes) still uses the violet ramp.
 
@@ -155,7 +155,7 @@ To check the Obsidian theme, install it in a vault as
 
 - [dotfiles](https://github.com/gcrevell/dotfiles): its Claude Code theme and status
   line, and the zsh prompt.
-- [Pupload](https://github.com/gcrevell/pupload-server): its web pages, which the example
+- [Pawlaroid](https://github.com/gcrevell/pawlaroid-server): its web pages, which the example
   pages share their surfaces, light mode and controls with.
 
 ## License
