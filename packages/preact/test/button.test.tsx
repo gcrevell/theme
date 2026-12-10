@@ -123,3 +123,9 @@ test('the styles Goober adds use the theme colors', () => {
   const styles = [...document.querySelectorAll('style#_goober')].map((style) => style.textContent).join('')
   assert.match(styles, /var\(--accent-primary-deep\)/)
 })
+
+test('a Button sizes with its padding and border included, so a link is as tall as a button', () => {
+  render(<Button variant="primary" href="/next">Next</Button>)
+  const styles = [...document.querySelectorAll('style#_goober')].map((style) => style.textContent).join('')
+  assert.match(styles, /box-sizing:\s*border-box/)
+})

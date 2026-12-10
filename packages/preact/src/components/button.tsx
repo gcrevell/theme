@@ -25,6 +25,7 @@ const outlined = `
 
 const baseClass = css`
   -webkit-tap-highlight-color: transparent;
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
