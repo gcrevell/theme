@@ -1,5 +1,6 @@
-# Tags every push to main with a CalVer version (vYYYY.M.N).
-# The logic lives in gcrevell/workflows.
+# Tags every push to main with a CalVer version (vYYYY.M.N), then publishes
+# @satellite-nebula/preact to npm at that version if anything it ships has changed.
+# The tagging logic lives in gcrevell/workflows.
 
 name: Version
 
@@ -12,3 +13,61 @@ jobs:
     uses: gcrevell/workflows/.github/workflows/calver.yml@main
     permissions:
       contents: write
+
+  release:
+    needs: tag
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: release
+      cancel-in-progress: false
+    env:
+      VERSION: ${{ needs.tag.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.tag.outputs.version }}
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          registry-url: https://registry.npmjs.org
+
+      - id: changes
+        run: |
+          npm -v
+          if ! published=$(npm view @satellite-nebula/preact version 2>"$RUNNER_TEMP/npm-view.err"); then
+            if ! grep -q E404 "$RUNNER_TEMP/npm-view.err"; then
+              cat "$RUNNER_TEMP/npm-view.err"
+              echo "::error::npm view failed, and not with a 404. Check the registry and rerun the job."
+              exit 1
+            fi
+            echo "The package isn't on npm yet, so $VERSION is the first version."
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if ! git rev-parse --verify --quiet "refs/tags/v$published" > /dev/null; then
+            echo "::warning::npm has $published, but this repo has no tag v$published to compare with. Publishing $VERSION."
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          git diff --quiet "v$published" HEAD -- packages/preact kit/tokens.css && status=0 || status=$?
+          case $status in
+            0) echo "Nothing the package ships has changed since $published, so $VERSION isn't published." ;;
+            1) echo "The package has changed since $published. Publishing $VERSION."
+               echo "publish=true" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::git diff failed with status $status."
+               exit "$status" ;;
+          esac
+
+      - if: steps.changes.outputs.publish == 'true'
+        run: |
+          npm ci
+          npm run build
+          npm version "${VERSION#v}" --no-git-tag-version -w @satellite-nebula/preact
+          npm publish -w @satellite-nebula/preact --provenance --access public

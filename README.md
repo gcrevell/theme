@@ -168,6 +168,16 @@ done
 To check the Obsidian theme, install it in a vault as
 [its README](app%20themes/obsidian/README.md#install) describes.
 
+## Releases
+
+Every push to `main` is tagged with a CalVer version, `vYYYY.M.N`
+([`version.yml`](.github/workflows/version.yml)). If the push changed anything
+`@satellite-nebula/preact` ships, in `packages/preact/` or `kit/tokens.css`, the
+workflow publishes the package to [npm](https://www.npmjs.com/package/@satellite-nebula/preact)
+at that version, with provenance and no stored token. A push that only touches the
+docs or the example pages gets a tag and no release. The package's
+[README](packages/preact/README.md) says how to use it.
+
 ## Used by
 
 - [dotfiles](https://github.com/gcrevell/dotfiles): its Claude Code theme and status
