@@ -113,6 +113,20 @@ The example pages follow these rules. Keep them in anything built on the palette
   buttons and text fields to selects, dialogs and toasts. A new page uses those rather
   than drawing its own.
 
+## Viewing the components
+
+[Storybook](https://storybook.js.org) shows each component of
+[`packages/preact/`](packages/preact) in auto, light and dark, at the sizes of an iPhone
+18 Pro Max, an iPad mini and a 14" MacBook Pro, with a docs page and props table for each
+component:
+
+```sh
+npm install
+npm run storybook
+```
+
+Then open <http://localhost:6006>.
+
 ## Checking a change
 
 A color change goes into [`color-palette.json`](color-palette.json), and then
@@ -122,7 +136,7 @@ A color change goes into [`color-palette.json`](color-palette.json), and then
 ([its README](app%20themes/obsidian/README.md#structure-of-themecss) says where), which
 keeps its own copy. So do the projects built on the palette.
 
-CI runs four checks on every pull request. Run them locally, with Node.js 26, before you
+CI runs five checks on every pull request. Run them locally, with Node.js 26, before you
 push:
 
 ```sh
@@ -131,11 +145,13 @@ npm test
 npm run typecheck
 npm run tokens -- --check
 npm run build
+npm run build-storybook
 ```
 
 `npm test` runs the script tests and the tests of `packages/preact`, `npm run typecheck`
 type-checks the package, and `npm run tokens -- --check` fails if the generated files are
-out of date with the palette. `npm run build` builds the package.
+out of date with the palette. `npm run build` builds the package, and
+`npm run build-storybook` builds Storybook.
 
 Each example page carries a copy of the kit in its `<style data-kit>` and
 `<script data-kit>` blocks. After changing anything in `kit/`, copy it into the pages:

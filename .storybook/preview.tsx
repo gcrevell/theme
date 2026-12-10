@@ -1,0 +1,30 @@
+import type { Preview } from '@storybook/preact-vite'
+import { withThemeByDataAttribute } from '@storybook/addon-themes'
+import { color } from '../packages/preact/src/color.ts'
+import '../kit/tokens.css'
+
+const preview: Preview = {
+  tags: ['autodocs'],
+  decorators: [
+    (Story) => <div style={{ fontFamily: 'var(--font-sans)' }}><Story /></div>,
+    withThemeByDataAttribute({
+      themes: { auto: '', light: 'light', dark: 'dark' },
+      defaultTheme: 'auto',
+      attributeName: 'data-theme',
+      parentSelector: 'html',
+    }),
+  ],
+  initialGlobals: { backgrounds: { value: 'page' } },
+  parameters: {
+    backgrounds: { options: { page: { name: 'Page', value: color.surfacePage } } },
+    viewport: {
+      options: {
+        iphone: { name: 'iPhone 18 Pro Max', styles: { width: '440px', height: '956px' }, type: 'mobile' },
+        ipad: { name: 'iPad mini', styles: { width: '744px', height: '1133px' }, type: 'tablet' },
+        macbook: { name: '14" MacBook Pro', styles: { width: '1512px', height: '982px' }, type: 'desktop' },
+      },
+    },
+  },
+}
+
+export default preview
