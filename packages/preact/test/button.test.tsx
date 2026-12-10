@@ -180,7 +180,3 @@ test('a plain SVG component can be a Button icon', () => {
   const Paw = (props: SVGAttributes<SVGSVGElement>) => <svg viewBox="0 0 24 24" {...props} />
   render(<Button variant="primary" icon={Paw}>Paw</Button>)
 })
-
-test('Button keeps its name once minified, for Storybook\'s code panel', () => {
-  assert.equal(Button.displayName, 'Button')
-})

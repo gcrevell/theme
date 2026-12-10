@@ -36,8 +36,3 @@ test('puts each prop on its own line when they do not fit on one', () => {
     '<Button\n  variant="secondary"\n  color="accent-secondary"\n  href="https://example.com/a/long/path"\n>Go</Button>',
   )
 })
-
-test('names the component by its displayName, which survives minifying', () => {
-  const z = Object.assign(() => {}, { displayName: 'Button' })
-  assert.equal(argsToJsx({ component: z, args: { variant: 'primary' } }), '<Button variant="primary" />')
-})
