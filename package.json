@@ -7,11 +7,22 @@
   },
   "scripts": {
     "tokens": "node scripts/build-tokens.mjs",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build -o storybook-static",
     "build": "npm run build -w @satellite-nebula/preact",
     "test": "node --test \"scripts/*.test.mjs\" && npm test --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present"
   },
   "workspaces": [
     "packages/*"
-  ]
+  ],
+  "devDependencies": {
+    "@storybook/addon-a11y": "10.6.9",
+    "@storybook/addon-docs": "10.6.9",
+    "@storybook/addon-themes": "10.6.9",
+    "@storybook/preact-vite": "10.6.9",
+    "preact": "11.3.0",
+    "storybook": "10.6.9",
+    "vite": "8.3.8"
+  }
 }
