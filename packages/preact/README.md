@@ -1,0 +1,45 @@
+# @satellite-nebula/preact
+
+Preact components for the [Satellite Nebula](https://github.com/gcrevell/theme) design language: neutral gray surfaces in light and dark, a purple accent, and a color palette you can override from your own CSS.
+
+## Install
+
+```sh
+npm install @satellite-nebula/preact preact lucide-preact
+```
+
+`preact` and `lucide-preact` are peer dependencies.
+
+## Use
+
+Import the color tokens once per page, then use the components:
+
+```tsx
+import '@satellite-nebula/preact/tokens.css'
+import { Button } from '@satellite-nebula/preact'
+import { Plus } from 'lucide-preact'
+
+export function NewProject() {
+  return <Button variant="primary" icon={Plus}>New project</Button>
+}
+```
+
+`Button` takes `variant` (`primary`, `secondary` or `tertiary`), `color`, `icon`, `block`, and `as="a"` for links. An icon-only button needs an `aria-label`.
+
+## Change a color
+
+`tokens.css` defines every color as a custom property, such as `--accent-primary`, inside `@layer satellite-nebula`. Your own unlayered CSS beats any layered rule, so a `:root` of yours wins wherever it loads:
+
+```css
+:root {
+  --accent-primary: light-dark(#0b6bcb, #6cb2ff);
+  --accent-primary-deep: light-dark(#0b6bcb, #1a5fb0);
+  --accent-primary-hover: light-dark(#2870c4, #2f7fd8);
+}
+```
+
+The primary button rests on `--accent-primary-deep` and brightens to `--accent-primary-hover` on hover, so change all three together.
+
+## License
+
+[MIT](https://github.com/gcrevell/theme/blob/main/LICENSE)
