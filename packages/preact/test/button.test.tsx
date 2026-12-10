@@ -2,6 +2,8 @@ import './helpers/dom.ts'
 import { strict as assert } from 'node:assert'
 import { test } from 'node:test'
 import { render, screen } from '@testing-library/preact'
+import { Plus, X } from 'lucide-preact'
+import type { SVGAttributes } from 'preact'
 import { Button } from '../src/index.ts'
 
 test('a Button is a <button> by default', () => {
@@ -138,4 +140,43 @@ test('a Button sizes with its padding and border included, so a link is as tall 
   render(<Button variant="primary" href="/next">Next</Button>)
   const styles = [...document.querySelectorAll('style#_goober')].map((style) => style.textContent).join('')
   assert.match(styles, /box-sizing:\s*border-box/)
+})
+
+test('an icon is drawn before the text', () => {
+  render(<Button variant="primary" icon={Plus}>Pair</Button>)
+  const button = screen.getByRole('button', { name: 'Pair' })
+  assert.equal(button.firstElementChild?.tagName.toLowerCase(), 'svg')
+  assert.equal(button.firstElementChild?.nextSibling?.textContent, 'Pair')
+})
+
+test("a Button's icon is hidden from assistive technology", () => {
+  render(<Button variant="primary" icon={Plus}>Pair</Button>)
+  assert.equal(screen.getByRole('button', { name: 'Pair' }).querySelector('svg')?.getAttribute('aria-hidden'), 'true')
+})
+
+test('a Button with only an icon is button--icon and named by its aria-label', () => {
+  render(<Button variant="tertiary" icon={X} aria-label="Close" />)
+  const button = screen.getByRole('button', { name: 'Close' })
+  assert.ok(button.classList.contains('button--icon'))
+  assert.equal(button.textContent, '')
+  assert.equal(button.querySelectorAll('svg').length, 1)
+})
+
+test('a Button with text is not button--icon, with an icon or without', () => {
+  render(<>
+    <Button variant="primary" icon={Plus}>With icon</Button>
+    <Button variant="primary">Plain</Button>
+  </>)
+  assert.ok(!screen.getByText('With icon').classList.contains('button--icon'))
+  assert.ok(!screen.getByText('Plain').classList.contains('button--icon'))
+})
+
+test('a Button with only an icon must have an aria-label', () => {
+  // @ts-expect-error an icon-only Button needs an aria-label
+  render(<Button variant="tertiary" icon={X} />)
+})
+
+test('a plain SVG component can be a Button icon', () => {
+  const Paw = (props: SVGAttributes<SVGSVGElement>) => <svg viewBox="0 0 24 24" {...props} />
+  render(<Button variant="primary" icon={Paw}>Paw</Button>)
 })

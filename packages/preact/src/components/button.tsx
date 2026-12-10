@@ -1,5 +1,6 @@
 import { createElement, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type ComponentChild, type ComponentChildren } from 'preact'
 import { css } from 'goober'
+import type { LucideIcon } from 'lucide-preact'
 import { color } from '../color.ts'
 
 export const buttonColors = {
@@ -41,6 +42,7 @@ const baseClass = css`
   cursor: pointer;
   &:focus-visible { outline: 2px solid ${color.accentPrimary}; outline-offset: 2px; }
   &:disabled { cursor: default; opacity: 0.7; }
+  & > svg { width: 18px; height: 18px; }
 `
 
 const variantClasses = {
@@ -82,28 +84,40 @@ const blockClass = css`
   width: 100%;
 `
 
+const iconClass = css`
+  width: 44px;
+  height: 44px;
+  flex: none;
+  padding: 0;
+  & > svg { width: 20px; height: 20px; }
+`
+
 type ButtonStyle = {
   variant: 'primary' | 'secondary' | 'tertiary'
   /** A theme color by name follows light and dark mode; a hex value is the same in both. Without it, or with `accent`, the button is purple. */
   color?: ButtonColor
   block?: boolean
-  children: ComponentChildren
 }
-type ButtonProps = ButtonStyle & (
+type ButtonContent =
+  | { icon?: LucideIcon; children: ComponentChildren }
+  | { icon: LucideIcon; children?: undefined; 'aria-label': string }
+type ButtonProps = ButtonStyle & ButtonContent & (
   | ({ as?: 'button' } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'color' | 'children'>)
   | ({ as?: 'a' } & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'color' | 'children'>)
 )
 
-export function Button({ variant, color: colorName, block = false, as, style, class: customClass, className, children, ...props }: ButtonProps): ComponentChild {
+export function Button({ variant, color: colorName, block = false, icon, as, style, class: customClass, className, children, ...props }: ButtonProps): ComponentChild {
+  const iconOnly = icon !== undefined && children === undefined
   const classes = [
     'button', baseClass,
     `button--${variant}`, variantClasses[variant],
     ...(colorName === 'neutral' ? ['button--neutral', neutralClass] : []),
     ...(block ? ['button--block', blockClass] : []),
+    ...(iconOnly ? ['button--icon', iconClass] : []),
     customClass, className,
   ].filter(Boolean).join(' ')
   const tag = as ?? ('href' in props ? 'a' : 'button')
-  return createElement(tag, { class: classes, style: withColor(style, colorName), ...props, ...(tag === 'button' && { type: props.type ?? 'button' }) }, children)
+  return createElement(tag, { class: classes, style: withColor(style, colorName), ...props, ...(tag === 'button' && { type: props.type ?? 'button' }) }, icon && createElement(icon, null), children)
 }
 
 function withColor(style: ButtonProps['style'], name: ButtonColor | undefined) {
