@@ -7,6 +7,7 @@ on:
       - packages/preact/**
       - .storybook/**
       - kit/tokens.css
+      - package.json
       - package-lock.json
       - .github/workflows/storybook.yml
   workflow_dispatch:
