@@ -1,0 +1,12 @@
+{
+  "name": "theme",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "tokens": "node scripts/build-tokens.mjs",
+    "test": "node --test \"scripts/*.test.mjs\""
+  }
+}

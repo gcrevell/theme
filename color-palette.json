@@ -45,17 +45,17 @@
   "syntax": {
     "cyan":       { "dark": "#00DDF4", "light": "#00709C", "use": "functions/methods, links — bright, high-energy accent" },
     "teal":       { "dark": "#06BBA1", "light": "#00756D", "use": "types/classes/interfaces — cooler structural accent" },
-    "mint":       { "dark": "#76FFB7", "light": "#00643D", "use": "strings, success-adjacent highlights" },
-    "lavender":   { "dark": "#C896FF", "light": "#7B3FCC", "use": "variables/properties — soft purple accent" },
+    "lime":       { "dark": "#C3FF90", "light": "#4F7300", "use": "regex/quotes — sharp yellow-green accent" },
     "amber":      { "dark": "#FFCB36", "light": "#776800", "use": "keywords, emphasis, star ratings" },
     "rose":       { "dark": "#EC6B85", "light": "#B22F6F", "use": "namespaces/tags — warm pink accent" },
-    "lime":       { "dark": "#C3FF90", "light": "#4F7300", "use": "regex/quotes — sharp yellow-green accent" },
-    "steel":      { "dark": "#91BFD1", "light": "#3D6A80", "use": "punctuation/operators — quiet cool accent" },
     "magenta":    { "dark": "#FF59E4", "light": "#A0259A", "use": "decorative rainbow accent (bracket pairing, charts)" },
+    "lavender":   { "dark": "#C896FF", "light": "#7B3FCC", "use": "variables/properties — soft purple accent" },
+    "periwinkle": { "dark": "#9AAFFF", "light": "#4A55D0", "use": "decorative rainbow accent (bracket pairing, charts)" },
+    "steel":      { "dark": "#91BFD1", "light": "#3D6A80", "use": "punctuation/operators — quiet cool accent" },
+    "mint":       { "dark": "#76FFB7", "light": "#00643D", "use": "strings, success-adjacent highlights" },
     "gold":       { "dark": "#FFC700", "light": "#8A5F01", "use": "decorative rainbow accent (bracket pairing, charts)" },
     "salmon":     { "dark": "#FF885D", "light": "#A25033", "use": "decorative rainbow accent (bracket pairing, charts)" },
-    "jade":       { "dark": "#25FEA3", "light": "#017754", "use": "decorative rainbow accent (bracket pairing, charts)" },
-    "periwinkle": { "dark": "#9AAFFF", "light": "#4A55D0", "use": "decorative rainbow accent (bracket pairing, charts)" }
+    "jade":       { "dark": "#25FEA3", "light": "#017754", "use": "decorative rainbow accent (bracket pairing, charts)" }
   },
 
   "overlay": {
