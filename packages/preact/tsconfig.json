@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "preact",
+    "strict": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "module": "preserve",
+    "target": "esnext",
+    "types": ["node"]
+  },
+  "include": ["src", "test"]
+}

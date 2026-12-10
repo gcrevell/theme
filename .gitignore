@@ -4,3 +4,7 @@
 # Claude
 .claude/worktrees/
 .claude/settings.local.json
+
+# Node
+node_modules/
+dist/

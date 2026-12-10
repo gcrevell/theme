@@ -40,6 +40,7 @@ editor widget. The example pages show it on the web and on iPhone.
 | --- | --- |
 | [`color-palette.json`](color-palette.json) | The palette, and the source of truth for its colours, each with a dark and a light value |
 | [`kit/`](kit) | The palette as CSS custom properties ([`tokens.css`](kit/tokens.css), generated from it by [`scripts/build-tokens.mjs`](scripts/build-tokens.mjs)), and the component styles and theme picker the example pages share |
+| [`packages/preact/`](packages/preact) | `@satellite-nebula/preact`, the Preact components built on the palette, with [`color.ts`](packages/preact/src/color.ts) naming each color |
 | [`example-dashboard.html`](example-dashboard.html), [`example-landing.html`](example-landing.html) | A sample dashboard and landing page |
 | [`example-ios.html`](example-ios.html) | A sample iPhone app, drawn as four screens with native iOS controls |
 | [`example-components.html`](example-components.html) | Every control the web pages use, each with a live demo and the props its component takes |
@@ -116,17 +117,20 @@ The example pages follow these rules. Keep them in anything built on the palette
 ## Checking a change
 
 A color change goes into [`color-palette.json`](color-palette.json), and then
-`npm run tokens` regenerates [`kit/tokens.css`](kit/tokens.css) from it. It also goes into
+`npm run tokens` regenerates [`kit/tokens.css`](kit/tokens.css) and
+`packages/preact/src/color.ts` from it. It also goes into
 `app themes/obsidian/theme.css` if the theme uses that color
 ([its README](app%20themes/obsidian/README.md#structure-of-themecss) says where), which
 keeps its own copy. So do the projects built on the palette.
 
 ```sh
+npm install
 npm run tokens
 npm test
 ```
 
-`npm test` checks that `kit/tokens.css` is up to date with the palette. Both need Node.js 26.
+`npm test` checks that the generated files are up to date with the palette, and runs the
+tests of `packages/preact`. All of it needs Node.js 26.
 
 Each example page carries a copy of the kit in its `<style data-kit>` and
 `<script data-kit>` blocks. After changing anything in `kit/`, copy it into the pages:

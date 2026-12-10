@@ -20,10 +20,24 @@ function alignedLines(tokens) {
   return tokens.map((token) => `  ${`${token.name}:`.padEnd(width)} ${token.value};`);
 }
 
-function buildCss(palette) {
-  const tokens = Object.entries(palette)
+function tokensOf(palette) {
+  return Object.entries(palette)
     .filter(([group]) => !notColors.includes(group))
     .flatMap(([group, colors]) => Object.entries(colors).map(([key, color]) => ({ group, key, name: tokenName(group, key), value: tokenValue(group, key, color) })));
+}
+
+function buildColorTs(tokens) {
+  const entries = tokens.map(({ group, key, name }) => `  ${group}${key[0].toUpperCase()}${key.slice(1)}: 'var(${name})',`);
+  return [
+    '// Generated from color-palette.json by scripts/build-tokens.mjs. Run npm run tokens.',
+    'export const color = {',
+    ...entries,
+    '} as const',
+    '',
+  ].join('\n');
+}
+
+function buildCss(tokens) {
   const blocks = Object.values(Object.groupBy(tokens, blockOf)).map(alignedLines);
   const lines = [
     ':root {',
@@ -56,19 +70,29 @@ function fail(message) {
 const args = process.argv.slice(2);
 const check = args.includes('--check');
 const positional = args.filter((arg) => arg !== '--check');
-if (positional.some((arg) => arg.startsWith('--'))) fail('usage: node scripts/build-tokens.mjs [--check] [palette.json [tokens.css]]');
-const [palettePath = path.join(root, 'color-palette.json'), outputPath = path.join(root, 'kit/tokens.css')] = positional;
+if (positional.some((arg) => arg.startsWith('--'))) fail('usage: node scripts/build-tokens.mjs [--check] [palette.json [tokens.css [color.ts]]]');
+const [
+  palettePath = path.join(root, 'color-palette.json'),
+  cssPath = path.join(root, 'kit/tokens.css'),
+  colorTsPath = path.join(root, 'packages/preact/src/color.ts'),
+] = positional;
 if (!fs.existsSync(palettePath)) fail(`${palettePath} not found: pass the palette's path, or run from the repo`);
-let css;
+let outputs;
 try {
-  css = buildCss(JSON.parse(fs.readFileSync(palettePath, 'utf8')));
+  const tokens = tokensOf(JSON.parse(fs.readFileSync(palettePath, 'utf8')));
+  outputs = [
+    { file: cssPath, label: 'kit/tokens.css', content: buildCss(tokens) },
+    { file: colorTsPath, label: 'packages/preact/src/color.ts', content: buildColorTs(tokens) },
+  ];
 } catch (error) {
   fail(`${palettePath}: ${error.message}`);
 }
 
-if (!check) {
-  fs.writeFileSync(outputPath, css);
-  console.log('wrote', outputPath);
-} else if (!fs.existsSync(outputPath) || fs.readFileSync(outputPath, 'utf8') !== css) {
-  fail('kit/tokens.css is out of date with color-palette.json: run npm run tokens');
+for (const { file, label, content } of outputs) {
+  if (!check) {
+    fs.writeFileSync(file, content);
+    console.log('wrote', file);
+  } else if (!fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== content) {
+    fail(`${label} is out of date with color-palette.json: run npm run tokens`);
+  }
 }
