@@ -3,7 +3,7 @@
   "scripts": [
     {
       "name": "Storybook",
-      "command": "npm install && npm run storybook -- --no-open --exact-port",
+      "command": "npm install && npm run storybook -- --no-open --exact-port --host 0.0.0.0",
       "icon": "play",
       "previewUrl": "http://localhost:6006"
     }

@@ -127,7 +127,8 @@ npm run storybook
 ```
 
 Then open <http://localhost:6006>. In T3 Code, the Storybook action in [`t3.json`](t3.json) does
-all of this and opens it in the preview.
+all of this and opens it in the preview. It also serves Storybook on your local network, at the
+"On your network" address it prints, so you can open it on a phone or iPad.
 
 ## Checking a change
 
