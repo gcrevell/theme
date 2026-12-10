@@ -50,9 +50,8 @@ Each example page is a single self-contained file, with its own copy of the kit.
 
 ## Using the palette
 
-The palette isn't a package or a stylesheet. Take the colours from
-[`color-palette.json`](color-palette.json), where each has a `dark` and a `light` value
-and they're grouped by role:
+The palette lives in [`color-palette.json`](color-palette.json), where each color has a
+`dark` and a `light` value and they're grouped by role:
 
 - **`surface`**: neutral greys. `page` for the page, `panel` for cards and panels,
   `raised` a step above them, and `sunken` for text fields.

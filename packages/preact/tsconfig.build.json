@@ -5,8 +5,7 @@
     "rewriteRelativeImportExtensions": true,
     "declaration": true,
     "outDir": "dist",
-    "rootDir": "src",
-    "skipLibCheck": true
+    "rootDir": "src"
   },
   "include": ["src"],
   "exclude": ["**/*.stories.tsx"]
