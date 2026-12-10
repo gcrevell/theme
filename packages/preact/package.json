@@ -26,6 +26,9 @@
   "peerDependencies": {
     "preact": "^11"
   },
+  "dependencies": {
+    "goober": "2.2.0"
+  },
   "devDependencies": {
     "@happy-dom/global-registrator": "21.0.4",
     "@testing-library/preact": "3.2.6",
