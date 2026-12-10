@@ -10,7 +10,7 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build -o storybook-static",
     "build": "npm run build -w @satellite-nebula/preact",
-    "test": "node --test \"scripts/*.test.mjs\" && npm test --workspaces --if-present",
+    "test": "node --test \"scripts/*.test.mjs\" \".storybook/*.test.ts\" && npm test --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present"
   },
   "workspaces": [
