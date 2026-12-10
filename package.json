@@ -7,6 +7,11 @@
   },
   "scripts": {
     "tokens": "node scripts/build-tokens.mjs",
-    "test": "node --test \"scripts/*.test.mjs\""
-  }
+    "build": "npm run build -w @satellite-nebula/preact",
+    "test": "node --test \"scripts/*.test.mjs\" && npm test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "workspaces": [
+    "packages/*"
+  ]
 }

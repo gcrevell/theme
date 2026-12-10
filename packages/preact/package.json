@@ -1,0 +1,38 @@
+{
+  "name": "@satellite-nebula/preact",
+  "version": "0.0.0",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gcrevell/theme.git",
+    "directory": "packages/preact"
+  },
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./tokens.css": "./dist/tokens.css"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && cp ../../kit/tokens.css ../../LICENSE dist/",
+    "test": "node --enable-source-maps --import ./test/helpers/jsx.ts --test \"test/*.test.ts\" \"test/*.test.tsx\"",
+    "typecheck": "tsc"
+  },
+  "peerDependencies": {
+    "preact": "^11"
+  },
+  "devDependencies": {
+    "@happy-dom/global-registrator": "21.0.4",
+    "@testing-library/preact": "3.2.6",
+    "@types/node": "26.6.11",
+    "esbuild": "0.28.2",
+    "happy-dom": "21.0.4",
+    "preact": "11.3.0",
+    "typescript": "6.0.3"
+  }
+}
