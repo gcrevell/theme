@@ -126,7 +126,8 @@ npm install
 npm run storybook
 ```
 
-Then open <http://localhost:6006>.
+Then open <http://localhost:6006>. In T3 Code, the Storybook action in [`t3.json`](t3.json) does
+all of this and opens it in the preview.
 
 ## Checking a change
 
