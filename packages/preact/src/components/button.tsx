@@ -94,13 +94,14 @@ type ButtonProps = ButtonStyle & (
   | ({ as?: 'a' } & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'color' | 'children'>)
 )
 
-export function Button({ variant, color: colorName, block = false, as, style, children, ...props }: ButtonProps): ComponentChild {
+export function Button({ variant, color: colorName, block = false, as, style, class: customClass, className, children, ...props }: ButtonProps): ComponentChild {
   const classes = [
     'button', baseClass,
     `button--${variant}`, variantClasses[variant],
     ...(colorName === 'neutral' ? ['button--neutral', neutralClass] : []),
     ...(block ? ['button--block', blockClass] : []),
-  ].join(' ')
+    customClass, className,
+  ].filter(Boolean).join(' ')
   const tag = as ?? ('href' in props ? 'a' : 'button')
   return createElement(tag, { class: classes, style: withColor(style, colorName), ...props, ...(tag === 'button' && { type: props.type ?? 'button' }) }, children)
 }

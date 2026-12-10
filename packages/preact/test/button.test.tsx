@@ -117,6 +117,16 @@ test('a Button keeps the plain button class and adds a Goober class', () => {
   assert.ok([...classList].some((name) => /^go\d+$/.test(name)))
 })
 
+test('a class passed to a Button sits beside its own classes', () => {
+  render(<><Button variant="primary" class="toolbar-save">Save</Button><Button variant="secondary" className="toolbar-undo">Undo</Button></>)
+  for (const [name, custom] of [['Save', 'toolbar-save'], ['Undo', 'toolbar-undo']]) {
+    const { classList } = screen.getByText(name)
+    assert.ok(classList.contains(custom))
+    assert.ok(classList.contains('button'))
+    assert.ok([...classList].some((c) => /^go\d+$/.test(c)))
+  }
+})
+
 test('the styles Goober adds use the theme colors', () => {
   render(<Button variant="primary">Save</Button>)
   // happy-dom has no window._goober, so Goober adds one style tag per class
