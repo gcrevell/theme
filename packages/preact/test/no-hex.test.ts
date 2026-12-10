@@ -2,8 +2,9 @@ import assert from 'node:assert/strict'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
+import { fileURLToPath } from 'node:url'
 
-const src = new URL('../src', import.meta.url).pathname
+const src = fileURLToPath(new URL('../src', import.meta.url))
 const hexColor = /(?<![\w#&])#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})(?![\w])/i
 
 test('src has no hex colors outside color.ts', () => {
