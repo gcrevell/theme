@@ -119,6 +119,7 @@ export function Button({ variant, color: colorName, block = false, icon, as, sty
   const tag = as ?? ('href' in props ? 'a' : 'button')
   return createElement(tag, { class: classes, style: withColor(style, colorName), ...props, ...(tag === 'button' && { type: props.type ?? 'button' }) }, icon && createElement(icon, null), children)
 }
+Button.displayName = 'Button'
 
 function withColor(style: ButtonProps['style'], name: ButtonColor | undefined) {
   if (name === undefined || name === 'accent') return style
