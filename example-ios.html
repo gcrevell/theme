@@ -8,6 +8,8 @@
 try { const theme = localStorage.getItem('theme'); if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme } catch {}
 </script>
 <style data-kit="tokens.css">
+/* Generated from color-palette.json by scripts/build-tokens.mjs: change the palette, then run `npm run tokens`. */
+@layer satellite-nebula {
 :root {
   color-scheme: light dark;
 
@@ -63,6 +65,7 @@ try { const theme = localStorage.getItem('theme'); if (theme === 'light' || them
 
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
+}
 </style>
 <style data-kit="theme-picker.css">
 .visually-hidden {
