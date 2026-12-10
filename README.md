@@ -118,7 +118,8 @@ The example pages follow these rules. Keep them in anything built on the palette
 [Storybook](https://storybook.js.org) shows each component of
 [`packages/preact/`](packages/preact) in auto, light and dark, at the sizes of an iPhone
 18 Pro Max, an iPad mini and a 14" MacBook Pro, with a docs page and props table for each
-component:
+component. It's published at <https://gcrevell.github.io/theme/>, and updated whenever a
+change to the package, the tokens or Storybook reaches `main`. To run it locally:
 
 ```sh
 npm install
