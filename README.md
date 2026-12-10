@@ -39,7 +39,7 @@ editor widget. The example pages show it on the web and on iPhone.
 | Path | What it is |
 | --- | --- |
 | [`color-palette.json`](color-palette.json) | The palette, and the source of truth for its colours, each with a dark and a light value |
-| [`kit/`](kit) | The palette as CSS custom properties ([`tokens.css`](kit/tokens.css)), and the component styles and theme picker the example pages share |
+| [`kit/`](kit) | The palette as CSS custom properties ([`tokens.css`](kit/tokens.css), generated from it by [`scripts/build-tokens.mjs`](scripts/build-tokens.mjs)), and the component styles and theme picker the example pages share |
 | [`example-dashboard.html`](example-dashboard.html), [`example-landing.html`](example-landing.html) | A sample dashboard and landing page |
 | [`example-ios.html`](example-ios.html) | A sample iPhone app, drawn as four screens with native iOS controls |
 | [`example-components.html`](example-components.html) | Every control the web pages use, each with a live demo and the props its component takes |
@@ -70,9 +70,11 @@ and they're grouped by role:
 Each colour's `use` says what it's for, and the `usageNotes` at the end of the file
 explain how the groups work together.
 
-For a web page, start from [`kit/tokens.css`](kit/tokens.css). It holds the same
-colours as CSS custom properties, each a `light-dark()` pair named after the palette:
-`surface.page` is `--surface-page`, and `syntax.cyan` is `--syn-cyan`.
+For a web page, start from [`kit/tokens.css`](kit/tokens.css). It's generated from the
+palette, and holds the same colors as CSS custom properties, each a `light-dark()` pair
+named after the palette: `surface.page` is `--surface-page`, and `syntax.cyan` is
+`--syn-cyan`. They sit in an `@layer satellite-nebula`, so a page's own unlayered `:root`
+overrides any of them wherever its CSS loads.
 
 The surfaces were once a dark violet ramp, from the VS Code theme the palette started
 as. Grey surfaces replaced it, the way [Pawlaroid](https://github.com/gcrevell/pawlaroid-server)'s
@@ -113,15 +115,21 @@ The example pages follow these rules. Keep them in anything built on the palette
 
 ## Checking a change
 
-The colours are copied, not imported. A colour change goes into both
-`color-palette.json` and [`kit/tokens.css`](kit/tokens.css), which hold the same
-colours, and into `app themes/obsidian/theme.css` if the theme uses that colour
-([its README](app%20themes/obsidian/README.md#structure-of-themecss) says where). Projects built on
-the palette keep their own copies too.
+A color change goes into [`color-palette.json`](color-palette.json), and then
+`npm run tokens` regenerates [`kit/tokens.css`](kit/tokens.css) from it. It also goes into
+`app themes/obsidian/theme.css` if the theme uses that color
+([its README](app%20themes/obsidian/README.md#structure-of-themecss) says where), which
+keeps its own copy. So do the projects built on the palette.
+
+```sh
+npm run tokens
+npm test
+```
+
+`npm test` checks that `kit/tokens.css` is up to date with the palette. Both need Node.js 26.
 
 Each example page carries a copy of the kit in its `<style data-kit>` and
-`<script data-kit>` blocks. After changing anything in `kit/`, copy it into the pages.
-This needs Node.js:
+`<script data-kit>` blocks. After changing anything in `kit/`, copy it into the pages:
 
 ```sh
 node kit/inline.mjs example-*.html
