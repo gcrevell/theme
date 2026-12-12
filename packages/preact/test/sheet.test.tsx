@@ -159,16 +159,28 @@ test('a Sheet closed natively while sliding out, as a second Escape does in Chro
   assert.equal(onClose.mock.callCount(), 1)
 })
 
-test('a Sheet whose slide-out is canceled closes anyway', () => {
+test('a Sheet whose slide-out is canceled with nothing else animating closes anyway', () => {
   const { dialog, rerender } = renderSheet(true)
   runAnimations(dialog)
   rerender(false)
+  dialog.getAnimations = () => []
   fireEvent(dialog, new AnimationEvent('animationcancel', { bubbles: true, pseudoElement: '::backdrop' }))
   assert.equal(dialog.open, true)
   fireEvent(dialog, new AnimationEvent('animationcancel', { bubbles: true }))
   assert.equal(dialog.open, false)
   assert.equal(dialog.hasAttribute('data-closing'), false)
   assert.equal(dialog.hasAttribute('inert'), false)
+})
+
+test('a Sheet closed while it slides in keeps its slide-out: the canceled slide-in does not close it', () => {
+  const { dialog, rerender } = renderSheet(true)
+  runAnimations(dialog)
+  rerender(false)
+  fireEvent(dialog, new AnimationEvent('animationcancel', { bubbles: true }))
+  assert.equal(dialog.open, true)
+  assert.ok(dialog.hasAttribute('data-closing'))
+  fireEvent.animationEnd(dialog)
+  assert.equal(dialog.open, false)
 })
 
 test('a Sheet ignores the animationend of its backdrop', () => {

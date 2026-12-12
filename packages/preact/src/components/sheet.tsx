@@ -80,6 +80,10 @@ const footClass = css`
   & .button--secondary { flex: none; }
 `
 
+function isAnimating(element: HTMLDialogElement): boolean {
+  return (element.getAnimations?.() ?? []).length > 0
+}
+
 function closeAfterOwnAnimation(event: AnimationEvent & { currentTarget: HTMLDialogElement }): void {
   if (event.target === event.currentTarget && event.pseudoElement === '' && event.currentTarget.hasAttribute('data-closing')) {
     event.currentTarget.close()
@@ -90,7 +94,7 @@ function startClosing(element: HTMLDialogElement): void {
   if (!element.open || element.hasAttribute('data-closing')) return
   element.setAttribute('data-closing', '')
   element.setAttribute('inert', '')
-  if ((element.getAnimations?.() ?? []).length === 0) element.close()
+  if (!isAnimating(element)) element.close()
 }
 
 export interface SheetProps {
@@ -126,7 +130,7 @@ export function Sheet({ open, title, onClose, footer, children }: SheetProps): C
       aria-labelledby={titleId}
       onCancel={(event) => { event.preventDefault(); startClosing(event.currentTarget) }}
       onAnimationEnd={closeAfterOwnAnimation}
-      onAnimationCancel={closeAfterOwnAnimation}
+      onAnimationCancel={(event) => { if (!isAnimating(event.currentTarget)) closeAfterOwnAnimation(event) }}
       onPointerDown={(event) => { pressedBackdrop.current = event.target === event.currentTarget }}
       onClick={(event) => {
         if (pressedBackdrop.current && event.target === event.currentTarget) requestClose()
