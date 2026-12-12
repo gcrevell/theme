@@ -9,5 +9,6 @@ export { ThemePicker, type ThemePickerProps } from './components/theme-picker.ts
 export type { Theme } from './theme.ts'
 export { Progress, progressTones, type ProgressTone } from './components/progress.tsx'
 export { Spinner, type SpinnerProps } from './components/spinner.tsx'
+export { Wordmark, type WordmarkProps } from './components/wordmark.tsx'
 export { color } from './color.ts'
 export { Pill, pillTones, type PillProps, type PillTone } from './components/pill.tsx'
