@@ -10,7 +10,7 @@ const meta = {
     open: false,
     onClose: () => {},
     title: 'Pair a device',
-    children: <p>Open Pawlaroid on the new device and enter the code shown there.</p>,
+    children: 'Open Pawlaroid on the new device and enter the code shown there.',
   },
   argTypes: {
     open: { control: false, description: 'Whether the dialog is showing; the stories open it with a button' },
