@@ -1,7 +1,7 @@
 import './helpers/dom.ts'
 import { strict as assert } from 'node:assert'
-import { beforeEach, test } from 'node:test'
-import { fireEvent, render, screen } from '@testing-library/preact'
+import { afterEach, beforeEach, mock, test } from 'node:test'
+import { act, fireEvent, render, screen } from '@testing-library/preact'
 import { ThemePicker } from '../src/index.ts'
 
 const root = document.documentElement
@@ -11,11 +11,17 @@ beforeEach(() => {
   localStorage.clear()
 })
 
+afterEach(() => {
+  mock.timers.reset()
+  mock.restoreAll()
+})
+
 function renderPicker(theme?: string, storageKey?: string) {
   if (theme !== undefined) root.dataset.theme = theme
-  render(<ThemePicker storageKey={storageKey} />)
+  render(<><ThemePicker storageKey={storageKey} /><button type="button">Outside</button></>)
   return {
     trigger: screen.getByRole('button', { name: /^Theme:/ }),
+    outside: screen.getByRole('button', { name: 'Outside' }),
     auto: screen.getByTitle<HTMLButtonElement>('Auto'),
     light: screen.getByTitle<HTMLButtonElement>('Light'),
     dark: screen.getByTitle<HTMLButtonElement>('Dark'),
@@ -53,8 +59,15 @@ for (const [theme, name] of [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dar
   })
 }
 
+test('opening the ThemePicker focuses the pressed option', () => {
+  const { trigger, dark } = renderPicker('dark')
+  fireEvent.click(trigger)
+  assert.ok(document.activeElement === dark)
+})
+
 for (const [theme, name] of [['light', 'Light'], ['dark', 'Dark']] as const) {
-  test(`picking ${name} sets it and saves it under theme, and leaves the options open`, () => {
+  test(`picking ${name} sets and saves it under theme, then closes 200 ms later with focus on the trigger`, async () => {
+    mock.timers.enable({ apis: ['setTimeout'] })
     const options = renderPicker()
     fireEvent.click(options.trigger)
     fireEvent.click(options[theme])
@@ -62,7 +75,11 @@ for (const [theme, name] of [['light', 'Light'], ['dark', 'Dark']] as const) {
     assert.equal(localStorage.getItem('theme'), theme)
     assert.equal(options[theme].getAttribute('aria-pressed'), 'true')
     assert.ok(screen.getByRole('button', { name: `Theme: ${name}` }) === options.trigger)
+    await act(() => { mock.timers.tick(199) })
     assert.equal(options.trigger.getAttribute('aria-expanded'), 'true')
+    await act(() => { mock.timers.tick(1) })
+    assert.equal(options.trigger.getAttribute('aria-expanded'), 'false')
+    assert.ok(document.activeElement === options.trigger)
   })
 
   test(`picking ${name} saves it under the storageKey when one is passed`, () => {
@@ -107,4 +124,64 @@ test('two ThemePickers have their own options ids, and each trigger controls its
   const ids = triggers.map((trigger) => trigger.getAttribute('aria-controls'))
   assert.equal(new Set(ids).size, 2)
   assert.deepEqual(ids, [...groups].map((group) => group.id))
+})
+
+for (const [key, from, to] of [
+  ['ArrowRight', 'auto', 'light'],
+  ['ArrowDown', 'light', 'dark'],
+  ['ArrowRight', 'dark', 'auto'],
+  ['ArrowLeft', 'dark', 'light'],
+  ['ArrowUp', 'light', 'auto'],
+  ['ArrowLeft', 'auto', 'dark'],
+] as const) {
+  test(`${key} moves focus from ${from} to ${to}`, () => {
+    const options = renderPicker(from === 'auto' ? undefined : from)
+    fireEvent.click(options.trigger)
+    assert.ok(document.activeElement === options[from])
+    fireEvent.keyDown(options[from], { key })
+    assert.ok(document.activeElement === options[to])
+  })
+}
+
+test('Escape closes the ThemePicker at once, with focus back on the trigger', () => {
+  const { trigger, light } = renderPicker()
+  fireEvent.click(trigger)
+  fireEvent.keyDown(light, { key: 'Escape' })
+  assert.equal(trigger.getAttribute('aria-expanded'), 'false')
+  assert.ok(document.activeElement === trigger)
+})
+
+test('a pointerdown outside the ThemePicker closes it', () => {
+  const { trigger, outside } = renderPicker()
+  fireEvent.click(trigger)
+  fireEvent.pointerDown(outside)
+  assert.equal(trigger.getAttribute('aria-expanded'), 'false')
+})
+
+test('a pointerdown on an option does not close the ThemePicker', () => {
+  const { trigger, dark } = renderPicker()
+  fireEvent.click(trigger)
+  fireEvent.pointerDown(dark)
+  assert.equal(trigger.getAttribute('aria-expanded'), 'true')
+})
+
+test('focus moving to an element outside closes the ThemePicker', () => {
+  const { trigger, auto, outside } = renderPicker()
+  fireEvent.click(trigger)
+  fireEvent(auto, new FocusEvent('focusout', { bubbles: true, relatedTarget: outside }))
+  assert.equal(trigger.getAttribute('aria-expanded'), 'false')
+})
+
+test('focus moving to an element inside does not close the ThemePicker', () => {
+  const { trigger, auto, light } = renderPicker()
+  fireEvent.click(trigger)
+  fireEvent(auto, new FocusEvent('focusout', { bubbles: true, relatedTarget: light }))
+  assert.equal(trigger.getAttribute('aria-expanded'), 'true')
+})
+
+test('focus leaving to nowhere does not close the ThemePicker', () => {
+  const { trigger, auto } = renderPicker()
+  fireEvent.click(trigger)
+  fireEvent(auto, new FocusEvent('focusout', { bubbles: true, relatedTarget: null }))
+  assert.equal(trigger.getAttribute('aria-expanded'), 'true')
 })
