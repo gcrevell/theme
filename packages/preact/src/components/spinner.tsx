@@ -18,6 +18,7 @@ const largeLabelClass = css`
 `
 
 const ringClass = css`
+  box-sizing: border-box;
   display: inline-block;
   width: 20px;
   height: 20px;

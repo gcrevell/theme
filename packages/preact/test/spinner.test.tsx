@@ -49,6 +49,7 @@ test('the styles Goober adds spin the ring, use the theme colors, and slow down 
   // happy-dom has no window._goober, so Goober adds one style tag per class
   const styles = [...document.querySelectorAll('style#_goober')].map((style) => style.textContent).join('')
   assert.match(styles, /@keyframes/)
+  assert.match(styles, /box-sizing:\s*border-box/)
   assert.match(styles, /var\(--accent-primary\)/)
   assert.match(styles, /var\(--text-secondary\)/)
   assert.match(styles, /@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.go\d+\s*\{\s*animation-duration:\s*2\.4s;?\s*\}\s*\}/)
