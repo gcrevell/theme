@@ -1,0 +1,127 @@
+import type { ComponentChild } from 'preact'
+import { useId, useState } from 'preact/hooks'
+import { css } from 'goober'
+import { Moon, Sun, SunMoon, X, type LucideIcon } from 'lucide-preact'
+import { color } from '../color.ts'
+import { applyTheme, currentTheme, type Theme } from '../theme.ts'
+import { visuallyHiddenClass } from '../visually-hidden.ts'
+import { joinClasses } from './panel.tsx'
+
+const themes: Theme[] = ['auto', 'light', 'dark']
+const titles: Record<Theme, string> = { auto: 'Auto', light: 'Light', dark: 'Dark' }
+const icons: Record<Theme, LucideIcon> = { auto: SunMoon, light: Sun, dark: Moon }
+
+const round = `
+  -webkit-tap-highlight-color: transparent;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid ${color.borderDefault};
+  border-radius: 22px;
+  background: ${color.surfacePanel};
+  color: ${color.textSecondary};
+  cursor: pointer;
+  &:focus-visible { outline: 2px solid ${color.accentPrimary}; outline-offset: 2px; }
+  @media (hover: hover) {
+    &:hover { color: ${color.textPrimary}; border-color: ${color.borderMuted}; }
+  }
+`
+
+const pickerClass = css`
+  position: relative;
+  display: inline-flex;
+`
+
+const triggerClass = css`
+  ${round}
+  position: relative;
+  z-index: 1;
+  .theme-picker[data-open] & { background: ${color.surfaceRaised}; color: ${color.textPrimary}; }
+`
+
+const iconsClass = css`
+  display: grid;
+  & > svg {
+    grid-area: 1 / 1;
+    width: 20px;
+    height: 20px;
+    opacity: 0;
+  }
+  :root:not([data-theme]) & > [data-icon="auto"],
+  :root[data-theme="light"] & > [data-icon="light"],
+  :root[data-theme="dark"] & > [data-icon="dark"],
+  .theme-picker[data-open] & > [data-icon="close"] { opacity: 1; }
+  .theme-picker[data-open] & > svg:not([data-icon="close"]) { opacity: 0; }
+`
+
+const optionsClass = css`
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  .theme-picker[data-open] & { visibility: visible; }
+`
+
+const optionClass = css`
+  ${round}
+  --angle: 180deg;
+  position: absolute;
+  inset: 0;
+  & > svg { width: 18px; height: 18px; }
+  &:nth-child(2) { --angle: 135deg; }
+  &:nth-child(3) { --angle: 90deg; }
+  .theme-picker[data-open] & { transform: rotate(var(--angle)) translateX(76px) rotate(calc(-1 * var(--angle))); }
+  &[aria-pressed="true"] {
+    border-color: ${color.accentPrimary};
+    background: color-mix(in srgb, ${color.accentPrimary} 18%, ${color.surfacePanel});
+    color: ${color.accentPrimary};
+  }
+`
+
+export interface ThemePickerProps {
+  /**
+   * The localStorage key the choice is saved under. The page has to read the same key before its first paint,
+   * or a saved theme flashes the wrong one. Put this in the `<head>`, with the same key:
+   * `<script>try { const theme = localStorage.getItem('theme'); if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme } catch {}</script>`
+   */
+  storageKey?: string
+}
+
+export function ThemePicker({ storageKey = 'theme' }: ThemePickerProps): ComponentChild {
+  const [theme, setTheme] = useState(currentTheme)
+  const [open, setOpen] = useState(false)
+  const optionsId = useId()
+
+  function pick(value: Theme) {
+    applyTheme(value, storageKey)
+    setTheme(value)
+  }
+
+  return (
+    <div class={joinClasses('theme-picker', pickerClass)} data-open={open || undefined}>
+      <button class={joinClasses('theme-picker-trigger', triggerClass)} type="button" aria-expanded={open} aria-controls={optionsId} aria-label={`Theme: ${titles[theme]}`} onClick={() => setOpen(!open)}>
+        <span class={joinClasses('theme-picker-icons', iconsClass)}>
+          {themes.map((value) => {
+            const ThemeIcon = icons[value]
+            return <ThemeIcon key={value} data-icon={value} />
+          })}
+          <X data-icon="close" />
+        </span>
+      </button>
+      <div class={joinClasses('theme-picker-options', optionsClass)} id={optionsId} role="group" aria-label="Theme" inert={!open}>
+        {themes.map((value) => {
+          const ThemeIcon = icons[value]
+          return (
+            <button key={value} class={joinClasses('theme-picker-option', optionClass)} type="button" value={value} aria-pressed={value === theme} title={titles[value]} onClick={() => pick(value)}>
+              <ThemeIcon />
+              <span class={joinClasses('visually-hidden', visuallyHiddenClass)}>{titles[value]}</span>
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+ThemePicker.displayName = 'ThemePicker'
