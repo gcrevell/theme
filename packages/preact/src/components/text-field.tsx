@@ -61,7 +61,7 @@ export function TextField({ label, disableAutocapitalize = false, disableAutocor
     <label class={`field ${fieldClass}`}>
       <span class={`field-label ${labelClass}`}>{label}</span>
       <input
-        class={['input', inputClass, customClass, className].filter(Boolean).join(' ')}
+        class={['input', inputClass, customClass, className].filter((name): name is string => typeof name === 'string' && name !== '').join(' ')}
         autocapitalize={disableAutocapitalize ? 'none' : undefined}
         // autoCorrect, not autocorrect: Preact sets autocorrect as the input's boolean property, and "off" is truthy.
         autoCorrect={disableAutocorrect ? 'off' : undefined}
