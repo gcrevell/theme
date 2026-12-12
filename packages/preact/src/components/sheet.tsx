@@ -6,6 +6,7 @@ import { color } from '../color.ts'
 import { Button } from './button.tsx'
 
 const dialogClass = css`
+  box-sizing: border-box;
   width: 100%;
   max-width: 100%;
   max-height: 88dvh;

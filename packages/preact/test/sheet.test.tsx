@@ -105,10 +105,11 @@ test('the close button is a neutral icon Button that draws the X icon', () => {
   assert.ok(close.querySelector('svg.lucide-x'))
 })
 
-test('the styles Goober adds use the scrim, and lock the page behind an open Sheet from scrolling', () => {
+test('the styles Goober adds use the scrim, size the dialog with its border inside it, and lock the page behind an open Sheet from scrolling', () => {
   renderSheet(true)
   // happy-dom has no window._goober, so Goober adds one style tag per class
   const styles = [...document.querySelectorAll('style#_goober')].map((style) => style.textContent).join('')
   assert.match(styles, /::backdrop\s*\{[^}]*var\(--scrim\)/)
+  assert.match(styles, /\.go\d+\{box-sizing:border-box;width:100%/)
   assert.match(styles, /html:has\(\.go\d+\[open\]\)\s*\{\s*overflow:\s*hidden;?\s*\}/)
 })
