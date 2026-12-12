@@ -134,6 +134,30 @@ test('a Sheet slides out before it closes: data-closing is set, and the dialog c
   assert.equal(onClose.mock.callCount(), 1)
 })
 
+test('a Sheet calls onClose once however often it is pressed while sliding out, and is inert until it closes', () => {
+  const { dialog, onClose, rerender } = renderSheet(true)
+  runAnimations(dialog)
+  fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+  rerender(false)
+  assert.ok(dialog.hasAttribute('inert'))
+  fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+  fireEvent.pointerDown(dialog)
+  fireEvent.click(dialog)
+  assert.equal(onClose.mock.callCount(), 1)
+  fireEvent.animationEnd(dialog)
+  assert.equal(dialog.hasAttribute('inert'), false)
+})
+
+test('a Sheet ignores the animationend of its backdrop', () => {
+  const { dialog, rerender } = renderSheet(true)
+  runAnimations(dialog)
+  rerender(false)
+  fireEvent(dialog, new AnimationEvent('animationend', { bubbles: true, pseudoElement: '::backdrop' }))
+  assert.equal(dialog.open, true)
+  fireEvent.animationEnd(dialog)
+  assert.equal(dialog.open, false)
+})
+
 test('a Sheet slides out on Escape, and calls onClose once when the dialog closes', () => {
   const { dialog, onClose, rerender } = renderSheet(true)
   runAnimations(dialog)
@@ -156,12 +180,13 @@ test('a Sheet closes at once on Escape when nothing is animating', () => {
   assert.equal(onClose.mock.callCount(), 1)
 })
 
-test('a Sheet that opens again while sliding out stays open', () => {
+test('a Sheet that opens again while sliding out stays open and live', () => {
   const { dialog, rerender } = renderSheet(true)
   runAnimations(dialog)
   rerender(false)
   rerender(true)
   assert.equal(dialog.hasAttribute('data-closing'), false)
+  assert.equal(dialog.hasAttribute('inert'), false)
   assert.equal(dialog.open, true)
 })
 

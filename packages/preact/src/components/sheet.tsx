@@ -82,12 +82,14 @@ const footClass = css`
 
 function finishClosing(element: HTMLDialogElement): void {
   element.removeAttribute('data-closing')
+  element.removeAttribute('inert')
   element.close()
 }
 
 function startClosing(element: HTMLDialogElement): void {
   if (!element.open || element.hasAttribute('data-closing')) return
   element.setAttribute('data-closing', '')
+  element.setAttribute('inert', '')
   if ((element.getAnimations?.() ?? []).length === 0) finishClosing(element)
 }
 
@@ -103,12 +105,14 @@ export function Sheet({ open, title, onClose, footer, children }: SheetProps): C
   const dialog = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   const pressedBackdrop = useRef(false)
+  const requestClose = () => { if (dialog.current?.hasAttribute('data-closing') !== true) onClose() }
 
   useLayoutEffect(() => {
     const element = dialog.current
     if (element === null) return
     if (open) {
       element.removeAttribute('data-closing')
+      element.removeAttribute('inert')
       if (!element.open) element.showModal()
     } else {
       startClosing(element)
@@ -122,11 +126,11 @@ export function Sheet({ open, title, onClose, footer, children }: SheetProps): C
       aria-labelledby={titleId}
       onCancel={(event) => { event.preventDefault(); startClosing(event.currentTarget) }}
       onAnimationEnd={(event) => {
-        if (event.target === event.currentTarget && event.currentTarget.hasAttribute('data-closing')) finishClosing(event.currentTarget)
+        if (event.target === event.currentTarget && event.pseudoElement === '' && event.currentTarget.hasAttribute('data-closing')) finishClosing(event.currentTarget)
       }}
       onPointerDown={(event) => { pressedBackdrop.current = event.target === event.currentTarget }}
       onClick={(event) => {
-        if (pressedBackdrop.current && event.target === event.currentTarget) onClose()
+        if (pressedBackdrop.current && event.target === event.currentTarget) requestClose()
         pressedBackdrop.current = false
       }}
       onClose={() => { if (open) onClose() }}
@@ -134,7 +138,7 @@ export function Sheet({ open, title, onClose, footer, children }: SheetProps): C
       <div class={`popover-inner ${innerClass}`}>
         <div class={`popover-head ${headClass}`}>
           <h2 class={`modal-title ${titleClass}`} id={titleId}>{title}</h2>
-          <Button variant="tertiary" color="neutral" icon={X} aria-label="Close" onClick={() => onClose()} />
+          <Button variant="tertiary" color="neutral" icon={X} aria-label="Close" onClick={requestClose} />
         </div>
         <div class={`popover-body ${bodyClass}`}>{children}</div>
         {footer !== undefined && <div class={`popover-foot ${footClass}`}>{footer}</div>}
