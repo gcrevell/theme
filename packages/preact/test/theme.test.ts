@@ -38,9 +38,10 @@ test('applyTheme auto removes data-theme and the saved choice', () => {
 })
 
 test('applyTheme still sets data-theme when storage throws', () => {
-  mock.method(Storage.prototype, 'setItem', () => {
+  const setItem = mock.method(localStorage, 'setItem', () => {
     throw new Error('quota exceeded')
   })
   applyTheme('light', 'test-key')
+  assert.equal(setItem.mock.callCount(), 1)
   assert.equal(root.dataset.theme, 'light')
 })
