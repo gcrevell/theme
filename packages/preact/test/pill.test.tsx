@@ -41,3 +41,14 @@ test('a Pill has a Goober class, and the styles Goober adds use the theme colors
   const styles = [...document.querySelectorAll('style#_goober')].map((style) => style.textContent).join('')
   assert.match(styles, /var\(--accent-primary\)/)
 })
+
+const toneColors: Partial<Record<PillTone, string>> = { error: '--state-error', info: '--state-info', cyan: '--syn-cyan', jade: '--syn-jade' }
+
+for (const [tone, variable] of Object.entries(toneColors) as [PillTone, string][]) {
+  test(`a Pill with the ${tone} tone sets its color to ${variable}`, () => {
+    render(<Pill tone={tone}>Tagged</Pill>)
+    const classes = [...screen.getByText('Tagged').classList].filter((name) => /^go\d+$/.test(name))
+    const styles = [...document.querySelectorAll('style#_goober')].map((style) => style.textContent).join('')
+    assert.ok(classes.some((name) => new RegExp(`\\.${name}\\{--pill-tone:var\\(${variable}\\)[;}]`).test(styles)))
+  })
+}
