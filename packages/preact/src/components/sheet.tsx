@@ -1,9 +1,16 @@
 import type { ComponentChild, ComponentChildren } from 'preact'
 import { useId, useLayoutEffect, useRef } from 'preact/hooks'
-import { css } from 'goober'
+import { css, keyframes } from 'goober'
 import { X } from 'lucide-preact'
 import { color } from '../color.ts'
 import { Button } from './button.tsx'
+
+const sheetIn = keyframes`from { transform: translateY(100%); }`
+const sheetOut = keyframes`to { transform: translateY(100%); }`
+const drawerIn = keyframes`from { transform: translateX(100%); }`
+const drawerOut = keyframes`to { transform: translateX(100%); }`
+const fadeIn = keyframes`from { opacity: 0; }`
+const fadeOut = keyframes`to { opacity: 0; }`
 
 const dialogClass = css`
   box-sizing: border-box;
@@ -20,6 +27,16 @@ const dialogClass = css`
   &::backdrop { background: ${color.overlayScrim}; }
   &[open] { display: flex; }
   html:has(&[open]) { overflow: hidden; }
+  @media (prefers-reduced-motion: no-preference) {
+    &[open] { animation: ${sheetIn} 300ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+    &[open]::backdrop { animation: ${fadeIn} 300ms ease-out; }
+    &[data-closing] { animation: ${sheetOut} 220ms cubic-bezier(0.4, 0, 1, 1) forwards; }
+    &[data-closing]::backdrop { animation: ${fadeOut} 220ms ease-in forwards; }
+    @media (width >= 600px) {
+      &[open] { animation-name: ${drawerIn}; }
+      &[data-closing] { animation-name: ${drawerOut}; }
+    }
+  }
   @media (width >= 600px) {
     width: min(400px, 100%);
     height: 100dvh;
@@ -63,6 +80,17 @@ const footClass = css`
   & .button--secondary { flex: none; }
 `
 
+function finishClosing(element: HTMLDialogElement): void {
+  element.removeAttribute('data-closing')
+  element.close()
+}
+
+function startClosing(element: HTMLDialogElement): void {
+  if (!element.open || element.hasAttribute('data-closing')) return
+  element.setAttribute('data-closing', '')
+  if ((element.getAnimations?.() ?? []).length === 0) finishClosing(element)
+}
+
 export interface SheetProps {
   open: boolean
   title: string
@@ -77,9 +105,14 @@ export function Sheet({ open, title, onClose, footer, children }: SheetProps): C
   const pressedBackdrop = useRef(false)
 
   useLayoutEffect(() => {
-    if (dialog.current === null) return
-    if (open && !dialog.current.open) dialog.current.showModal()
-    if (!open && dialog.current.open) dialog.current.close()
+    const element = dialog.current
+    if (element === null) return
+    if (open) {
+      element.removeAttribute('data-closing')
+      if (!element.open) element.showModal()
+    } else {
+      startClosing(element)
+    }
   }, [open])
 
   return (
@@ -87,6 +120,10 @@ export function Sheet({ open, title, onClose, footer, children }: SheetProps): C
       ref={dialog}
       class={`modal popover ${dialogClass}`}
       aria-labelledby={titleId}
+      onCancel={(event) => { event.preventDefault(); startClosing(event.currentTarget) }}
+      onAnimationEnd={(event) => {
+        if (event.target === event.currentTarget && event.currentTarget.hasAttribute('data-closing')) finishClosing(event.currentTarget)
+      }}
       onPointerDown={(event) => { pressedBackdrop.current = event.target === event.currentTarget }}
       onClick={(event) => {
         if (pressedBackdrop.current && event.target === event.currentTarget) onClose()
