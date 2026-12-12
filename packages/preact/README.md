@@ -42,6 +42,8 @@ export function NewProject() {
 
 Opening the picker focuses the pressed option, and the arrow keys move between the options. A pick closes it after 200 ms, and Escape, a pointer press outside or focus moving outside closes it. A pick or Escape returns focus to the button. The options fan out and fold back in, and the button's icon turns into an X, unless the user prefers reduced motion, which opens and closes it at once.
 
+`Pill` is a small label. It takes `tone` (`neutral`, `accent`, `success` or `warning`) and an `icon`, a Lucide icon drawn before its text.
+
 ## Change a color
 
 `tokens.css` defines every color as a custom property, such as `--accent-primary`, inside `@layer satellite-nebula`. Your own unlayered CSS beats any layered rule, so a `:root` of yours wins wherever it loads:
