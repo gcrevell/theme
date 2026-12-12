@@ -2,9 +2,11 @@ import './helpers/dom.ts'
 import { strict as assert } from 'node:assert'
 import { afterEach, mock, test } from 'node:test'
 import { act, fireEvent, render, screen } from '@testing-library/preact'
+import { Check, Copy } from 'lucide-preact'
 import { CopyButton } from '../src/index.ts'
 
 afterEach(() => {
+  mock.timers.reset()
   Reflect.deleteProperty(navigator, 'clipboard')
   Reflect.deleteProperty(document, 'execCommand')
 })
@@ -20,6 +22,11 @@ function stubExecCommand(run: (command: string) => boolean) {
 async function click(button: HTMLElement) {
   fireEvent.click(button)
   await act(() => Promise.resolve())
+}
+
+function iconHtml(name: 'copy' | 'check') {
+  const Glyph = name === 'copy' ? Copy : Check
+  return render(<Glyph />).container.innerHTML
 }
 
 function selectedText(textarea: HTMLTextAreaElement) {
@@ -73,6 +80,7 @@ test('a CopyButton falls back to execCommand when navigator.clipboard refuses', 
   render(<CopyButton text="PL4R" label="Copy code" look="icon" onCopyFail={onCopyFail} />)
   await click(screen.getByRole('button', { name: 'Copy code' }))
   assert.deepEqual(calls, ['writeText', 'copy'])
+  assert.equal(screen.getByRole('status').textContent, 'Copied')
   assert.equal(onCopyFail.mock.callCount(), 0)
 })
 
@@ -88,6 +96,8 @@ test('a CopyButton whose copying fails calls onCopyFail once, with focus back on
   assert.equal(onCopyFail.mock.callCount(), 1)
   assert.deepEqual(focusedWhenCalled, [button])
   assert.ok(document.activeElement === button)
+  assert.equal(screen.getByRole('status').textContent, '')
+  assert.equal(button.innerHTML, iconHtml('copy'))
 })
 
 test('a CopyButton whose execCommand throws calls onCopyFail', async () => {
@@ -99,17 +109,93 @@ test('a CopyButton whose execCommand throws calls onCopyFail', async () => {
   assert.equal(onCopyFail.mock.callCount(), 1)
 })
 
+for (const look of ['icon', 'outlined'] as const) {
+  test(`a CopyButton in the ${look} look shows a tick for 2 seconds`, async () => {
+    mock.timers.enable({ apis: ['setTimeout'] })
+    stubClipboard(() => Promise.resolve())
+    render(<CopyButton text="PL4R" label="Copy code" look={look} onCopyFail={mock.fn()} />)
+    const button = screen.getByRole('button', { name: 'Copy code' })
+    assert.equal(button.innerHTML, iconHtml('copy'))
+    await click(button)
+    assert.equal(button.innerHTML, iconHtml('check'))
+    await act(() => { mock.timers.tick(1999) })
+    assert.equal(button.innerHTML, iconHtml('check'))
+    await act(() => { mock.timers.tick(1) })
+    assert.equal(button.innerHTML, iconHtml('copy'))
+  })
+}
+
+test('a CopyButton copied again starts its 2 seconds over', async () => {
+  mock.timers.enable({ apis: ['setTimeout'] })
+  stubClipboard(() => Promise.resolve())
+  render(<CopyButton text="PL4R" label="Copy code" look="icon" onCopyFail={mock.fn()} />)
+  const button = screen.getByRole('button', { name: 'Copy code' })
+  await click(button)
+  await act(() => { mock.timers.tick(1500) })
+  await click(button)
+  await act(() => { mock.timers.tick(1999) })
+  assert.equal(button.innerHTML, iconHtml('check'))
+  await act(() => { mock.timers.tick(1) })
+  assert.equal(button.innerHTML, iconHtml('copy'))
+})
+
+test('a CopyButton that copied, then fails, drops the tick and calls onCopyFail', async () => {
+  stubClipboard(undefined)
+  const results = [true, false]
+  stubExecCommand(() => results.shift() ?? false)
+  const onCopyFail = mock.fn()
+  render(<CopyButton text="PL4R" label="Copy code" look="icon" onCopyFail={onCopyFail} />)
+  const button = screen.getByRole('button', { name: 'Copy code' })
+  await click(button)
+  assert.equal(button.innerHTML, iconHtml('check'))
+  assert.equal(onCopyFail.mock.callCount(), 0)
+  await click(button)
+  assert.equal(button.innerHTML, iconHtml('copy'))
+  assert.equal(screen.getByRole('status').textContent, '')
+  assert.equal(onCopyFail.mock.callCount(), 1)
+})
+
+test('a CopyButton that failed, then copies, shows its tick and does not call onCopyFail again', async () => {
+  stubClipboard(undefined)
+  const results = [false, true]
+  stubExecCommand(() => results.shift() ?? false)
+  const onCopyFail = mock.fn()
+  render(<CopyButton text="PL4R" label="Copy code" look="icon" onCopyFail={onCopyFail} />)
+  const button = screen.getByRole('button', { name: 'Copy code' })
+  await click(button)
+  assert.equal(onCopyFail.mock.callCount(), 1)
+  await click(button)
+  assert.equal(onCopyFail.mock.callCount(), 1)
+  assert.equal(button.innerHTML, iconHtml('check'))
+})
+
+test('a CopyButton says Copied in a polite live region that is there before the copy', async () => {
+  mock.timers.enable({ apis: ['setTimeout'] })
+  stubClipboard(() => Promise.resolve())
+  render(<CopyButton text="PL4R" label="Copy code" look="icon" onCopyFail={mock.fn()} />)
+  const region = screen.getByRole('status')
+  assert.equal(region.textContent, '')
+  await click(screen.getByRole('button', { name: 'Copy code' }))
+  assert.ok(screen.getByRole('status') === region)
+  assert.equal(region.textContent, 'Copied')
+  await act(() => { mock.timers.tick(2000) })
+  assert.equal(region.textContent, '')
+})
+
 test('the wrapper and the textarea keep their plain classes and add Goober ones', () => {
   const { container } = render(<CopyButton text="x" label="Copy code" look="icon" onCopyFail={mock.fn()} />)
   const wrapper = container.querySelector('.copy')
   const textarea = container.querySelector('textarea')
+  const status = screen.getByRole('status')
   assert.ok(wrapper)
   assert.ok(textarea)
   assert.ok(textarea.classList.contains('copy-fallback'))
-  for (const element of [wrapper, textarea]) assert.ok([...element.classList].some((c) => /^go\d+$/.test(c)))
+  assert.ok(status.classList.contains('visually-hidden'))
+  for (const element of [wrapper, textarea, status]) assert.ok([...element.classList].some((c) => /^go\d+$/.test(c)))
   const styles = [...document.querySelectorAll('style#_goober')].map((style) => style.textContent).join('')
   assert.match(styles, /position:\s*fixed/)
   assert.match(styles, /opacity:\s*0/)
+  assert.match(styles, /clip-path:\s*inset\(50%\)/)
 })
 
 test('a CopyButton in the icon look is a bare icon button named by its label', () => {
