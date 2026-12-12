@@ -42,7 +42,7 @@ type ProgressProps = {
 
 export function Progress({ value, max = 100, label, tone = 'accent', animated = false, style, class: customClass, className, ...props }: ProgressProps): ComponentChild {
   const clamped = Math.min(Math.max(value, 0), Math.max(max, 0))
-  const classes = ['progress', baseClass, ...(animated ? ['progress--animated', animatedClass] : []), customClass, className].filter(Boolean).join(' ')
+  const classes = ['progress', baseClass, ...(animated ? ['progress--animated', animatedClass] : []), customClass, className].filter((name): name is string => typeof name === 'string' && name !== '').join(' ')
   return createElement('div', {
     class: classes,
     style: withTone(style, tone),
