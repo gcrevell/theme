@@ -185,3 +185,11 @@ test('focus leaving to nowhere does not close the ThemePicker', () => {
   fireEvent(auto, new FocusEvent('focusout', { bubbles: true, relatedTarget: null }))
   assert.equal(trigger.getAttribute('aria-expanded'), 'true')
 })
+
+test('the ThemePicker only animates its options when the user has not asked for reduced motion', () => {
+  renderPicker()
+  const styles = [...document.querySelectorAll('style#_goober')].map((style) => style.textContent).join('')
+  const outsideMotionQuery = styles.replace(/@media\s*\(prefers-reduced-motion:\s*no-preference\)\s*\{(?:[^{}]|\{[^{}]*\})*\}/g, '')
+  assert.match(styles, /@media\s*\(prefers-reduced-motion:\s*no-preference\)[^@]*transition:\s*transform[^;]*var\(--close-delay\)/)
+  assert.doesNotMatch(outsideMotionQuery, /transition:/)
+})

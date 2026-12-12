@@ -41,6 +41,9 @@ const triggerClass = css`
   position: relative;
   z-index: 1;
   .theme-picker[data-open] & { background: ${color.surfaceRaised}; color: ${color.textPrimary}; }
+  @media (prefers-reduced-motion: no-preference) {
+    transition: background-color 160ms, border-color 160ms, color 160ms;
+  }
 `
 
 const iconsClass = css`
@@ -50,12 +53,16 @@ const iconsClass = css`
     width: 20px;
     height: 20px;
     opacity: 0;
+    transform: rotate(-90deg) scale(0.5);
   }
   :root:not([data-theme]) & > [data-icon="auto"],
   :root[data-theme="light"] & > [data-icon="light"],
   :root[data-theme="dark"] & > [data-icon="dark"],
-  .theme-picker[data-open] & > [data-icon="close"] { opacity: 1; }
-  .theme-picker[data-open] & > svg:not([data-icon="close"]) { opacity: 0; }
+  .theme-picker[data-open] & > [data-icon="close"] { opacity: 1; transform: none; }
+  .theme-picker[data-open] & > svg:not([data-icon="close"]) { opacity: 0; transform: rotate(90deg) scale(0.5); }
+  @media (prefers-reduced-motion: no-preference) {
+    & > svg { transition: opacity 180ms, transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  }
 `
 
 const optionsClass = css`
@@ -63,17 +70,32 @@ const optionsClass = css`
   inset: 0;
   visibility: hidden;
   .theme-picker[data-open] & { visibility: visible; }
+  @media (prefers-reduced-motion: no-preference) {
+    transition: visibility 0s 220ms;
+    .theme-picker[data-open] & { transition: visibility 0s; }
+  }
 `
 
 const optionClass = css`
   ${round}
   --angle: 180deg;
+  --open-delay: 0ms;
+  --close-delay: 60ms;
   position: absolute;
   inset: 0;
+  opacity: 0;
+  transform: rotate(var(--angle)) translateX(0) rotate(calc(-1 * var(--angle))) scale(0.4);
   & > svg { width: 18px; height: 18px; }
-  &:nth-child(2) { --angle: 135deg; }
-  &:nth-child(3) { --angle: 90deg; }
-  .theme-picker[data-open] & { transform: rotate(var(--angle)) translateX(76px) rotate(calc(-1 * var(--angle))); }
+  &:nth-child(2) { --angle: 135deg; --open-delay: 40ms; --close-delay: 30ms; }
+  &:nth-child(3) { --angle: 90deg; --open-delay: 80ms; --close-delay: 0ms; }
+  .theme-picker[data-open] & {
+    opacity: 1;
+    transform: rotate(var(--angle)) translateX(76px) rotate(calc(-1 * var(--angle))) scale(1);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform 160ms cubic-bezier(0.4, 0, 1, 1) var(--close-delay), opacity 120ms var(--close-delay);
+    .theme-picker[data-open] & { transition: transform 320ms cubic-bezier(0.34, 1.4, 0.64, 1) var(--open-delay), opacity 120ms var(--open-delay); }
+  }
   &[aria-pressed="true"] {
     border-color: ${color.accentPrimary};
     background: color-mix(in srgb, ${color.accentPrimary} 18%, ${color.surfacePanel});
