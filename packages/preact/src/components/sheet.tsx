@@ -80,17 +80,17 @@ const footClass = css`
   & .button--secondary { flex: none; }
 `
 
-function finishClosing(element: HTMLDialogElement): void {
-  element.removeAttribute('data-closing')
-  element.removeAttribute('inert')
-  element.close()
+function closeAfterOwnAnimation(event: AnimationEvent & { currentTarget: HTMLDialogElement }): void {
+  if (event.target === event.currentTarget && event.pseudoElement === '' && event.currentTarget.hasAttribute('data-closing')) {
+    event.currentTarget.close()
+  }
 }
 
 function startClosing(element: HTMLDialogElement): void {
   if (!element.open || element.hasAttribute('data-closing')) return
   element.setAttribute('data-closing', '')
   element.setAttribute('inert', '')
-  if ((element.getAnimations?.() ?? []).length === 0) finishClosing(element)
+  if ((element.getAnimations?.() ?? []).length === 0) element.close()
 }
 
 export interface SheetProps {
@@ -125,15 +125,18 @@ export function Sheet({ open, title, onClose, footer, children }: SheetProps): C
       class={`modal popover ${dialogClass}`}
       aria-labelledby={titleId}
       onCancel={(event) => { event.preventDefault(); startClosing(event.currentTarget) }}
-      onAnimationEnd={(event) => {
-        if (event.target === event.currentTarget && event.pseudoElement === '' && event.currentTarget.hasAttribute('data-closing')) finishClosing(event.currentTarget)
-      }}
+      onAnimationEnd={closeAfterOwnAnimation}
+      onAnimationCancel={closeAfterOwnAnimation}
       onPointerDown={(event) => { pressedBackdrop.current = event.target === event.currentTarget }}
       onClick={(event) => {
         if (pressedBackdrop.current && event.target === event.currentTarget) requestClose()
         pressedBackdrop.current = false
       }}
-      onClose={() => { if (open) onClose() }}
+      onClose={(event) => {
+        event.currentTarget.removeAttribute('data-closing')
+        event.currentTarget.removeAttribute('inert')
+        if (open) onClose()
+      }}
     >
       <div class={`popover-inner ${innerClass}`}>
         <div class={`popover-head ${headClass}`}>

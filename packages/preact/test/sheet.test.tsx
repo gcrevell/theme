@@ -148,6 +148,29 @@ test('a Sheet calls onClose once however often it is pressed while sliding out, 
   assert.equal(dialog.hasAttribute('inert'), false)
 })
 
+test('a Sheet closed natively while sliding out, as a second Escape does in Chrome, drops data-closing and inert', () => {
+  const { dialog, onClose } = renderSheet(true)
+  runAnimations(dialog)
+  fireEvent(dialog, new Event('cancel', { cancelable: true }))
+  assert.ok(dialog.hasAttribute('data-closing'))
+  dialog.close()
+  assert.equal(dialog.hasAttribute('data-closing'), false)
+  assert.equal(dialog.hasAttribute('inert'), false)
+  assert.equal(onClose.mock.callCount(), 1)
+})
+
+test('a Sheet whose slide-out is canceled closes anyway', () => {
+  const { dialog, rerender } = renderSheet(true)
+  runAnimations(dialog)
+  rerender(false)
+  fireEvent(dialog, new AnimationEvent('animationcancel', { bubbles: true, pseudoElement: '::backdrop' }))
+  assert.equal(dialog.open, true)
+  fireEvent(dialog, new AnimationEvent('animationcancel', { bubbles: true }))
+  assert.equal(dialog.open, false)
+  assert.equal(dialog.hasAttribute('data-closing'), false)
+  assert.equal(dialog.hasAttribute('inert'), false)
+})
+
 test('a Sheet ignores the animationend of its backdrop', () => {
   const { dialog, rerender } = renderSheet(true)
   runAnimations(dialog)
