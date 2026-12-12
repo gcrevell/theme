@@ -30,6 +30,8 @@ export function NewProject() {
 
 `EmptyState` is a centered block that says what is missing: a `title` (a level-3 heading), an optional `icon` in a tile, its children as the explanation, and optional `actions`, usually buttons.
 
+`Sheet` is a modal dialog: a bottom sheet on a phone, and a 400px drawer on the right from 600px wide. It takes `open`, a `title`, `onClose`, an optional `footer` and its children as the body. `onClose` runs for the close button, a click on the backdrop and Escape; closing by setting `open` to `false` doesn't call it.
+
 ## Change a color
 
 `tokens.css` defines every color as a custom property, such as `--accent-primary`, inside `@layer satellite-nebula`. Your own unlayered CSS beats any layered rule, so a `:root` of yours wins wherever it loads:
