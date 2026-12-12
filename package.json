@@ -11,7 +11,8 @@
     "build-storybook": "storybook build -o storybook-static",
     "build": "npm run build -w @satellite-nebula/preact",
     "test": "node --test \"scripts/*.test.mjs\" \".storybook/*.test.ts\" && npm test --workspaces --if-present",
-    "typecheck": "npm run typecheck --workspaces --if-present"
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present"
   },
   "workspaces": [
     "packages/*"
