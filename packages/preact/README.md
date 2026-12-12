@@ -32,7 +32,7 @@ export function NewProject() {
 
 `Sheet` is a modal dialog: a bottom sheet on a phone, and a 400px drawer on the right from 600px wide. It takes `open`, a `title`, `onClose`, an optional `footer` and its children as the body. `onClose` runs for the close button, a click on the backdrop and Escape; closing by setting `open` to `false` doesn't call it. It slides in and out, and closes at once when the user prefers reduced motion.
 
-`CopyButton` is an icon button that copies its `text`. It takes a `label` (the button's accessible name), a `look` (`icon` or `outlined`), `disabled` and `onCopyFail`. It uses `navigator.clipboard`, falls back to `execCommand('copy')` where that is missing, such as on a page served over plain `http://`, and calls `onCopyFail` when both fail.
+`CopyButton` is an icon button that copies its `text`. It takes a `label` (the button's accessible name), a `look` (`icon` or `outlined`), `disabled` and `onCopyFail`. It uses `navigator.clipboard`, falls back to `execCommand('copy')` where that is missing or refuses, such as on a page served over plain `http://`, and calls `onCopyFail` when both fail.
 
 ## Change a color
 
