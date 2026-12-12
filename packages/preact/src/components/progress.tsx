@@ -41,7 +41,7 @@ type ProgressProps = {
 } & Omit<HTMLAttributes<HTMLDivElement>, 'value' | 'max' | 'label' | 'children'>
 
 export function Progress({ value, max = 100, label, tone = 'accent', animated = false, style, class: customClass, className, ...props }: ProgressProps): ComponentChild {
-  const clamped = Math.min(Math.max(value, 0), max)
+  const clamped = Math.min(Math.max(value, 0), Math.max(max, 0))
   const classes = ['progress', baseClass, ...(animated ? ['progress--animated', animatedClass] : []), customClass, className].filter(Boolean).join(' ')
   return createElement('div', {
     class: classes,
@@ -52,7 +52,7 @@ export function Progress({ value, max = 100, label, tone = 'accent', animated = 
     'aria-valuemin': 0,
     'aria-valuemax': max,
     ...props,
-  }, createElement('span', { style: { width: `${(clamped / max) * 100}%` } }))
+  }, createElement('span', { style: { width: `${max > 0 ? (clamped / max) * 100 : 0}%` } }))
 }
 Progress.displayName = 'Progress'
 

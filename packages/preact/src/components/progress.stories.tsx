@@ -35,7 +35,7 @@ const labeled = (name: string, readout: string, bar: ComponentChildren) => (
 export const Playground: Story = { args: { animated: true, tone: 'accent' }, render: (args) => grid(<Progress {...args} />) }
 
 export const Tones: Story = {
-  render: () => grid(tones.map((tone) => <Progress tone={tone} value={62} label={tone} />)),
+  render: () => grid(tones.map((tone) => <Progress key={tone} tone={tone} value={62} label={tone} />)),
 }
 
 export const Examples: Story = {

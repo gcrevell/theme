@@ -36,6 +36,18 @@ test('a value below 0 or above max is clamped, in the width and in aria-valuenow
   assert.equal(over.getAttribute('aria-valuenow'), '100')
 })
 
+test('a max of 0 or less leaves the bar empty', () => {
+  render(<>
+    <Progress value={5} max={0} label="Zero" />
+    <Progress value={5} max={-3} label="Negative" />
+  </>)
+  for (const name of ['Zero', 'Negative']) {
+    const bar = screen.getByRole('progressbar', { name })
+    assert.equal(fillOf(bar).style.width, '0%')
+    assert.equal(bar.getAttribute('aria-valuenow'), '0')
+  }
+})
+
 test('a tone other than accent sets --progress-color, and a style passed in is kept beside it', () => {
   render(<>
     <Progress value={38} label="Error" tone="error" style={{ marginTop: '4px' }} />
