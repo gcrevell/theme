@@ -28,6 +28,8 @@ export function NewProject() {
 
 `Panel` is a bordered box that takes the attributes of a `div`. `Card` is a `Panel` named by its `title`, with an optional `subtitle` in its head; its children are the body, and optional `actions` sit in a row under it.
 
+`EmptyState` is a centered block that says what is missing: a `title` (a level-3 heading), an optional `icon` in a tile, its children as the explanation, and optional `actions`, usually buttons.
+
 ## Change a color
 
 `tokens.css` defines every color as a custom property, such as `--accent-primary`, inside `@layer satellite-nebula`. Your own unlayered CSS beats any layered rule, so a `:root` of yours wins wherever it loads:
