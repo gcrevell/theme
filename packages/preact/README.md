@@ -34,11 +34,13 @@ export function NewProject() {
 
 `CopyButton` is an icon button that copies its `text`. It takes a `label` (the button's accessible name), a `look` (`icon` or `outlined`), `disabled` and `onCopyFail`. It uses `navigator.clipboard`, falls back to `execCommand('copy')` where that is missing or refuses, such as on a page served over plain `http://`, and calls `onCopyFail` when both fail.
 
-`ThemePicker` is a round button that fans out three options: Auto, Light and Dark. A pick sets `data-theme` on `<html>` (Auto removes it) and saves it in `localStorage` under `storageKey`, which defaults to `theme`. The page has to apply the saved choice before its first paint, or it flashes the wrong theme. Opening it focuses the pressed option, and the arrow keys move between the options. A pick closes it after 200 ms, and Escape, a pointer press outside or focus moving outside closes it; closing from the keyboard returns focus to the button. Put this in the `<head>`, with the same key:
+`ThemePicker` is a round button that fans out three options: Auto, Light and Dark. A pick sets `data-theme` on `<html>` (Auto removes it) and saves it in `localStorage` under `storageKey`, which defaults to `theme`. The page has to apply the saved choice before its first paint, or it flashes the wrong theme. Put this in the `<head>`, with the same key:
 
 ```html
 <script>try { const theme = localStorage.getItem('theme'); if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme } catch {}</script>
 ```
+
+Opening the picker focuses the pressed option, and the arrow keys move between the options. A pick closes it after 200 ms, and Escape, a pointer press outside or focus moving outside closes it. A pick or Escape returns focus to the button.
 
 ## Change a color
 
