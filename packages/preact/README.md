@@ -40,6 +40,8 @@ export function NewProject() {
 <script>try { const theme = localStorage.getItem('theme'); if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme } catch {}</script>
 ```
 
+Opening the picker focuses the pressed option, and the arrow keys move between the options. A pick closes it after 200 ms, and Escape, a pointer press outside or focus moving outside closes it. A pick or Escape returns focus to the button.
+
 ## Change a color
 
 `tokens.css` defines every color as a custom property, such as `--accent-primary`, inside `@layer satellite-nebula`. Your own unlayered CSS beats any layered rule, so a `:root` of yours wins wherever it loads:
