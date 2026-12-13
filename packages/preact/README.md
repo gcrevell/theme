@@ -40,7 +40,7 @@ export function NewProject() {
 <script>try { const theme = localStorage.getItem('theme'); if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme } catch {}</script>
 ```
 
-Opening the picker focuses the pressed option, and the arrow keys move between the options. A pick closes it after 200 ms, and Escape, a pointer press outside or focus moving outside closes it. A pick or Escape returns focus to the button.
+Opening the picker focuses the pressed option, and the arrow keys move between the options. A pick closes it after 200 ms, and Escape, a pointer press outside or focus moving outside closes it. A pick or Escape returns focus to the button. The options fan out and fold back in, and the button's icon turns into an X, unless the user prefers reduced motion, which opens and closes it at once.
 
 ## Change a color
 
