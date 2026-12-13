@@ -9,7 +9,7 @@ const meta = {
   argTypes: {
     title: { control: 'text', description: 'Names the card as a region; a level-2 heading' },
     subtitle: { control: 'text', description: 'A line of muted text under the title' },
-    actions: { control: false, description: 'Controls on the trailing side of the head' },
+    actions: { control: false, description: 'Controls in a row under the body' },
   },
 } satisfies Meta<typeof Card>
 

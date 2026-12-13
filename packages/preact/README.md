@@ -26,7 +26,7 @@ export function NewProject() {
 
 `Button` takes `variant` (`primary`, `secondary` or `tertiary`), `color`, `icon`, `block`, and `as="a"` for links. An icon-only button needs an `aria-label`.
 
-`Panel` is a bordered box that takes the attributes of a `div`. `Card` is a `Panel` named by its `title`, with an optional `subtitle` and `actions` in its head; its children are the body.
+`Panel` is a bordered box that takes the attributes of a `div`. `Card` is a `Panel` named by its `title`, with an optional `subtitle` in its head; its children are the body, and optional `actions` sit in a row under it.
 
 ## Change a color
 

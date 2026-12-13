@@ -30,17 +30,18 @@ test('a Card has panel and card beside a Goober class, and passes its other prop
 test('the subtitle and the actions are rendered only when given', () => {
   const { container, rerender } = render(<Card title="Deployments">Body</Card>)
   assert.equal(container.querySelector('.panel-sub'), null)
-  assert.equal(container.querySelector('.panel-head button'), null)
+  assert.equal(container.querySelector('.panel-actions'), null)
   rerender(<Card title="Deployments" subtitle="Last 14 days" actions={<button type="button">Export</button>}>Body</Card>)
   assert.equal(container.querySelector('.panel-head .panel-sub')?.textContent, 'Last 14 days')
-  assert.ok(container.querySelector('.panel-head button'))
+  assert.ok(container.querySelector('.panel-actions button'))
 })
 
-test('the body comes after the head', () => {
-  render(<Card title="Deployments">Body</Card>)
-  const head = screen.getByRole('heading').closest('.panel-head')
-  assert.ok(head)
-  assert.equal(head.nextSibling?.textContent, 'Body')
+test('the head, the body and the actions come in that order', () => {
+  render(<Card title="Deployments" actions={<button type="button">Export</button>}>Body</Card>)
+  const parts = [...screen.getByRole('region').childNodes]
+  assert.ok((parts[0] as Element).classList.contains('panel-head'))
+  assert.equal(parts[1]?.textContent, 'Body')
+  assert.ok((parts[2] as Element).classList.contains('panel-actions'))
 })
 
 test('the styles Goober adds use the theme colors', () => {
