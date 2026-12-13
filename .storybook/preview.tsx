@@ -14,10 +14,18 @@ const jsxSource: Decorator = (Story, context) => {
   return <Story />
 }
 
+const withoutEmptyTheme: Decorator = (Story) => {
+  useEffect(() => {
+    if (document.documentElement.dataset.theme === '') delete document.documentElement.dataset.theme
+  })
+  return <Story />
+}
+
 const preview: Preview = {
   tags: ['autodocs'],
   decorators: [
     jsxSource,
+    withoutEmptyTheme,
     (Story) => <div style={{ fontFamily: 'var(--font-sans)' }}><Story /></div>,
     withThemeByDataAttribute({
       themes: { auto: '', light: 'light', dark: 'dark' },

@@ -34,6 +34,12 @@ export function NewProject() {
 
 `CopyButton` is an icon button that copies its `text`. It takes a `label` (the button's accessible name), a `look` (`icon` or `outlined`), `disabled` and `onCopyFail`. It uses `navigator.clipboard`, falls back to `execCommand('copy')` where that is missing or refuses, such as on a page served over plain `http://`, and calls `onCopyFail` when both fail.
 
+`ThemePicker` is a round button that fans out three options: Auto, Light and Dark. A pick sets `data-theme` on `<html>` (Auto removes it) and saves it in `localStorage` under `storageKey`, which defaults to `theme`. The page has to apply the saved choice before its first paint, or it flashes the wrong theme. Put this in the `<head>`, with the same key:
+
+```html
+<script>try { const theme = localStorage.getItem('theme'); if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme } catch {}</script>
+```
+
 ## Change a color
 
 `tokens.css` defines every color as a custom property, such as `--accent-primary`, inside `@layer satellite-nebula`. Your own unlayered CSS beats any layered rule, so a `:root` of yours wins wherever it loads:
