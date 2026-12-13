@@ -2,7 +2,7 @@ import './helpers/dom.ts'
 import { strict as assert } from 'node:assert'
 import { afterEach, mock, test } from 'node:test'
 import { fireEvent, render, screen } from '@testing-library/preact'
-import { Sheet } from '../src/index.ts'
+import { Sheet } from '../src/components/sheet.tsx'
 
 afterEach(() => mock.restoreAll())
 
