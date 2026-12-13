@@ -1,9 +1,12 @@
 import type { ComponentChild } from 'preact'
-import { useRef } from 'preact/hooks'
+import { useEffect, useRef, useState } from 'preact/hooks'
 import { css } from 'goober'
-import { Copy } from 'lucide-preact'
+import { Check, Copy } from 'lucide-preact'
 import { Button } from './button.tsx'
 import { joinClasses } from './panel.tsx'
+import { visuallyHiddenClass } from '../visually-hidden.ts'
+
+const copiedForMs = 2000
 
 const copyClass = css`
   display: inline-flex;
@@ -57,11 +60,19 @@ async function copyText(text: string, textarea: HTMLTextAreaElement) {
 }
 
 export function CopyButton({ text, label, look, disabled, onCopyFail }: CopyButtonProps): ComponentChild {
+  const [copied, setCopied] = useState(false)
   const textarea = useRef<HTMLTextAreaElement>(null)
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+
+  useEffect(() => () => clearTimeout(timer.current), [])
 
   async function copy() {
     if (textarea.current === null) return
-    if (!await copyText(text, textarea.current)) onCopyFail()
+    const done = await copyText(text, textarea.current)
+    setCopied(done)
+    clearTimeout(timer.current)
+    if (done) timer.current = setTimeout(() => setCopied(false), copiedForMs)
+    else onCopyFail()
   }
 
   return (
@@ -69,11 +80,12 @@ export function CopyButton({ text, label, look, disabled, onCopyFail }: CopyButt
       <Button
         variant={look === 'icon' ? 'tertiary' : 'secondary'}
         color="neutral"
-        icon={Copy}
+        icon={copied ? Check : Copy}
         aria-label={label}
         disabled={disabled}
         onClick={() => void copy()}
       />
+      <span class={joinClasses('visually-hidden', visuallyHiddenClass)} role="status">{copied ? 'Copied' : ''}</span>
       <textarea
         ref={textarea}
         class={joinClasses('copy-fallback', fallbackClass)}
