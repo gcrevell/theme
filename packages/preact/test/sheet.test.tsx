@@ -113,3 +113,128 @@ test('the styles Goober adds use the scrim, size the dialog with its border insi
   assert.match(styles, /\.go\d+\{box-sizing:border-box;width:100%/)
   assert.match(styles, /html:has\(\.go\d+\[open\]\)\s*\{\s*overflow:\s*hidden;?\s*\}/)
 })
+
+function runAnimations(dialog: HTMLDialogElement) {
+  dialog.getAnimations = () => [{} as Animation]
+}
+
+test('a Sheet slides out before it closes: data-closing is set, and the dialog closes on animationend', () => {
+  const { dialog, onClose, rerender } = renderSheet(true)
+  runAnimations(dialog)
+  fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+  assert.equal(onClose.mock.callCount(), 1)
+  rerender(false)
+  assert.ok(dialog.hasAttribute('data-closing'))
+  assert.equal(dialog.open, true)
+  fireEvent.animationEnd(screen.getByText('Steps'))
+  assert.equal(dialog.open, true)
+  fireEvent.animationEnd(dialog)
+  assert.equal(dialog.open, false)
+  assert.equal(dialog.hasAttribute('data-closing'), false)
+  assert.equal(onClose.mock.callCount(), 1)
+})
+
+test('a Sheet calls onClose once however often it is pressed while sliding out, and is inert until it closes', () => {
+  const { dialog, onClose, rerender } = renderSheet(true)
+  runAnimations(dialog)
+  fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+  rerender(false)
+  assert.ok(dialog.hasAttribute('inert'))
+  fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+  fireEvent.pointerDown(dialog)
+  fireEvent.click(dialog)
+  assert.equal(onClose.mock.callCount(), 1)
+  fireEvent.animationEnd(dialog)
+  assert.equal(dialog.hasAttribute('inert'), false)
+})
+
+test('a Sheet closed natively while sliding out, as a second Escape does in Chrome, drops data-closing and inert', () => {
+  const { dialog, onClose } = renderSheet(true)
+  runAnimations(dialog)
+  fireEvent(dialog, new Event('cancel', { cancelable: true }))
+  assert.ok(dialog.hasAttribute('data-closing'))
+  dialog.close()
+  assert.equal(dialog.hasAttribute('data-closing'), false)
+  assert.equal(dialog.hasAttribute('inert'), false)
+  assert.equal(onClose.mock.callCount(), 1)
+})
+
+test('a Sheet whose slide-out is canceled with nothing else animating closes anyway', () => {
+  const { dialog, rerender } = renderSheet(true)
+  runAnimations(dialog)
+  rerender(false)
+  dialog.getAnimations = () => []
+  fireEvent(dialog, new AnimationEvent('animationcancel', { bubbles: true, pseudoElement: '::backdrop' }))
+  assert.equal(dialog.open, true)
+  fireEvent(dialog, new AnimationEvent('animationcancel', { bubbles: true }))
+  assert.equal(dialog.open, false)
+  assert.equal(dialog.hasAttribute('data-closing'), false)
+  assert.equal(dialog.hasAttribute('inert'), false)
+})
+
+test('a Sheet closed while it slides in keeps its slide-out: the canceled slide-in does not close it', () => {
+  const { dialog, rerender } = renderSheet(true)
+  runAnimations(dialog)
+  rerender(false)
+  fireEvent(dialog, new AnimationEvent('animationcancel', { bubbles: true }))
+  assert.equal(dialog.open, true)
+  assert.ok(dialog.hasAttribute('data-closing'))
+  fireEvent.animationEnd(dialog)
+  assert.equal(dialog.open, false)
+})
+
+test('a Sheet ignores the animationend of its backdrop', () => {
+  const { dialog, rerender } = renderSheet(true)
+  runAnimations(dialog)
+  rerender(false)
+  fireEvent(dialog, new AnimationEvent('animationend', { bubbles: true, pseudoElement: '::backdrop' }))
+  assert.equal(dialog.open, true)
+  fireEvent.animationEnd(dialog)
+  assert.equal(dialog.open, false)
+})
+
+test('a Sheet slides out on Escape, and calls onClose once when the dialog closes', () => {
+  const { dialog, onClose, rerender } = renderSheet(true)
+  runAnimations(dialog)
+  const notCanceled = fireEvent(dialog, new Event('cancel', { cancelable: true }))
+  assert.equal(notCanceled, false)
+  assert.ok(dialog.hasAttribute('data-closing'))
+  assert.equal(dialog.open, true)
+  assert.equal(onClose.mock.callCount(), 0)
+  fireEvent.animationEnd(dialog)
+  assert.equal(dialog.open, false)
+  assert.equal(onClose.mock.callCount(), 1)
+  rerender(false)
+  assert.equal(onClose.mock.callCount(), 1)
+})
+
+test('a Sheet closes at once on Escape when nothing is animating', () => {
+  const { dialog, onClose } = renderSheet(true)
+  fireEvent(dialog, new Event('cancel', { cancelable: true }))
+  assert.equal(dialog.open, false)
+  assert.equal(onClose.mock.callCount(), 1)
+})
+
+test('a Sheet that opens again while sliding out stays open and live', () => {
+  const { dialog, rerender } = renderSheet(true)
+  runAnimations(dialog)
+  rerender(false)
+  rerender(true)
+  assert.equal(dialog.hasAttribute('data-closing'), false)
+  assert.equal(dialog.hasAttribute('inert'), false)
+  assert.equal(dialog.open, true)
+})
+
+test('the styles Goober adds run the slide and fade keyframes only when motion is not reduced', () => {
+  renderSheet(true)
+  const styles = [...document.querySelectorAll('style#_goober')].map((style) => style.textContent).join('')
+  const names = [...styles.matchAll(/@keyframes\s+(go\d+)/g)].map((match) => match[1])
+  assert.equal(names.length, 6)
+  const motion = /@media\s*\(prefers-reduced-motion:\s*no-preference\)\s*\{/.exec(styles)
+  assert.ok(motion)
+  let end = motion.index + motion[0].length
+  for (let depth = 1; depth > 0; end++) depth += styles[end] === '{' ? 1 : styles[end] === '}' ? -1 : 0
+  const outside = styles.slice(0, motion.index) + styles.slice(end)
+  assert.doesNotMatch(outside, /animation/)
+  for (const name of names) assert.ok(styles.slice(motion.index, end).includes(name), `${name} is used in the motion media query`)
+})

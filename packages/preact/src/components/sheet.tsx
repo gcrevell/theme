@@ -1,9 +1,16 @@
 import type { ComponentChild, ComponentChildren } from 'preact'
 import { useId, useLayoutEffect, useRef } from 'preact/hooks'
-import { css } from 'goober'
+import { css, keyframes } from 'goober'
 import { X } from 'lucide-preact'
 import { color } from '../color.ts'
 import { Button } from './button.tsx'
+
+const sheetIn = keyframes`from { transform: translateY(100%); }`
+const sheetOut = keyframes`to { transform: translateY(100%); }`
+const drawerIn = keyframes`from { transform: translateX(100%); }`
+const drawerOut = keyframes`to { transform: translateX(100%); }`
+const fadeIn = keyframes`from { opacity: 0; }`
+const fadeOut = keyframes`to { opacity: 0; }`
 
 const dialogClass = css`
   box-sizing: border-box;
@@ -20,6 +27,16 @@ const dialogClass = css`
   &::backdrop { background: ${color.overlayScrim}; }
   &[open] { display: flex; }
   html:has(&[open]) { overflow: hidden; }
+  @media (prefers-reduced-motion: no-preference) {
+    &[open] { animation: ${sheetIn} 300ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+    &[open]::backdrop { animation: ${fadeIn} 300ms ease-out; }
+    &[data-closing] { animation: ${sheetOut} 220ms cubic-bezier(0.4, 0, 1, 1) forwards; }
+    &[data-closing]::backdrop { animation: ${fadeOut} 220ms ease-in forwards; }
+    @media (width >= 600px) {
+      &[open] { animation-name: ${drawerIn}; }
+      &[data-closing] { animation-name: ${drawerOut}; }
+    }
+  }
   @media (width >= 600px) {
     width: min(400px, 100%);
     height: 100dvh;
@@ -63,6 +80,23 @@ const footClass = css`
   & .button--secondary { flex: none; }
 `
 
+function isAnimating(element: HTMLDialogElement): boolean {
+  return (element.getAnimations?.() ?? []).length > 0
+}
+
+function closeAfterOwnAnimation(event: AnimationEvent & { currentTarget: HTMLDialogElement }): void {
+  if (event.target === event.currentTarget && event.pseudoElement === '' && event.currentTarget.hasAttribute('data-closing')) {
+    event.currentTarget.close()
+  }
+}
+
+function startClosing(element: HTMLDialogElement): void {
+  if (!element.open || element.hasAttribute('data-closing')) return
+  element.setAttribute('data-closing', '')
+  element.setAttribute('inert', '')
+  if (!isAnimating(element)) element.close()
+}
+
 export interface SheetProps {
   open: boolean
   title: string
@@ -75,11 +109,18 @@ export function Sheet({ open, title, onClose, footer, children }: SheetProps): C
   const dialog = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   const pressedBackdrop = useRef(false)
+  const requestClose = () => { if (dialog.current?.hasAttribute('data-closing') !== true) onClose() }
 
   useLayoutEffect(() => {
-    if (dialog.current === null) return
-    if (open && !dialog.current.open) dialog.current.showModal()
-    if (!open && dialog.current.open) dialog.current.close()
+    const element = dialog.current
+    if (element === null) return
+    if (open) {
+      element.removeAttribute('data-closing')
+      element.removeAttribute('inert')
+      if (!element.open) element.showModal()
+    } else {
+      startClosing(element)
+    }
   }, [open])
 
   return (
@@ -87,17 +128,24 @@ export function Sheet({ open, title, onClose, footer, children }: SheetProps): C
       ref={dialog}
       class={`modal popover ${dialogClass}`}
       aria-labelledby={titleId}
+      onCancel={(event) => { event.preventDefault(); startClosing(event.currentTarget) }}
+      onAnimationEnd={closeAfterOwnAnimation}
+      onAnimationCancel={(event) => { if (!isAnimating(event.currentTarget)) closeAfterOwnAnimation(event) }}
       onPointerDown={(event) => { pressedBackdrop.current = event.target === event.currentTarget }}
       onClick={(event) => {
-        if (pressedBackdrop.current && event.target === event.currentTarget) onClose()
+        if (pressedBackdrop.current && event.target === event.currentTarget) requestClose()
         pressedBackdrop.current = false
       }}
-      onClose={() => { if (open) onClose() }}
+      onClose={(event) => {
+        event.currentTarget.removeAttribute('data-closing')
+        event.currentTarget.removeAttribute('inert')
+        if (open) onClose()
+      }}
     >
       <div class={`popover-inner ${innerClass}`}>
         <div class={`popover-head ${headClass}`}>
           <h2 class={`modal-title ${titleClass}`} id={titleId}>{title}</h2>
-          <Button variant="tertiary" color="neutral" icon={X} aria-label="Close" onClick={() => onClose()} />
+          <Button variant="tertiary" color="neutral" icon={X} aria-label="Close" onClick={requestClose} />
         </div>
         <div class={`popover-body ${bodyClass}`}>{children}</div>
         {footer !== undefined && <div class={`popover-foot ${footClass}`}>{footer}</div>}
