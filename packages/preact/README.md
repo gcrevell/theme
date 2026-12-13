@@ -42,7 +42,7 @@ export function NewProject() {
 
 Opening the picker focuses the pressed option, and the arrow keys move between the options. A pick closes it after 200 ms, and Escape, a pointer press outside or focus moving outside closes it. A pick or Escape returns focus to the button. The options fan out and fold back in, and the button's icon turns into an X, unless the user prefers reduced motion, which opens and closes it at once.
 
-`Pill` is a small label. It takes `tone` (`neutral`, `accent`, `success` or `warning`) and an `icon`, a Lucide icon drawn before its text.
+`Pill` is a small label. It takes `tone` (`neutral`, `accent`, `success`, `warning`, `error`, `info` or one of the 13 syntax hues, `cyan` through `jade`) and an `icon`, a Lucide icon drawn before its text.
 
 ## Change a color
 

@@ -8,6 +8,21 @@ export const pillTones = {
   accent: color.accentPrimary,
   success: color.stateSuccess,
   warning: color.stateWarning,
+  error: color.stateError,
+  info: color.stateInfo,
+  cyan: color.syntaxCyan,
+  teal: color.syntaxTeal,
+  lime: color.syntaxLime,
+  amber: color.syntaxAmber,
+  rose: color.syntaxRose,
+  magenta: color.syntaxMagenta,
+  lavender: color.syntaxLavender,
+  periwinkle: color.syntaxPeriwinkle,
+  steel: color.syntaxSteel,
+  mint: color.syntaxMint,
+  gold: color.syntaxGold,
+  salmon: color.syntaxSalmon,
+  jade: color.syntaxJade,
 }
 
 export type PillTone = keyof typeof pillTones
