@@ -115,7 +115,7 @@ export function Button({ variant, color: colorName, block = false, icon, as, sty
     ...(block ? ['button--block', blockClass] : []),
     ...(iconOnly ? ['button--icon', iconClass] : []),
     customClass, className,
-  ].filter(Boolean).join(' ')
+  ].filter((name): name is string => typeof name === 'string' && name !== '').join(' ')
   const tag = as ?? ('href' in props ? 'a' : 'button')
   return createElement(tag, { class: classes, style: withColor(style, colorName), ...props, ...(tag === 'button' && { type: props.type ?? 'button' }) }, icon && createElement(icon, null), children)
 }

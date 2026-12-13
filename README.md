@@ -137,21 +137,23 @@ A color change goes into [`color-palette.json`](color-palette.json), and then
 ([its README](app%20themes/obsidian/README.md#structure-of-themecss) says where), which
 keeps its own copy. So do the projects built on the palette.
 
-CI runs five checks on every pull request. Run them locally, with Node.js 26, before you
+CI runs six checks on every pull request. Run them locally, with Node.js 26, before you
 push:
 
 ```sh
 npm install
 npm test
 npm run typecheck
+npm run lint
 npm run tokens -- --check
 npm run build
 npm run build-storybook
 ```
 
 `npm test` runs the script tests and the tests of `packages/preact`, `npm run typecheck`
-type-checks the package, and `npm run tokens -- --check` fails if the generated files are
-out of date with the palette. `npm run build` builds the package, and
+type-checks the package, `npm run lint` lints it with ESLint and the React hooks rules,
+and `npm run tokens -- --check` fails if the generated files are out of date with the
+palette. `npm run build` builds the package, and
 `npm run build-storybook` builds Storybook.
 
 Each example page carries a copy of the kit in its `<style data-kit>` and

@@ -24,7 +24,8 @@
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.build.json && cp ../../kit/tokens.css ../../LICENSE dist/",
     "test": "node --enable-source-maps --import ./test/helpers/jsx.ts --test \"test/*.test.ts\" \"test/*.test.tsx\"",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "lint": "eslint ."
   },
   "peerDependencies": {
     "lucide-preact": "^1.81.0",
@@ -34,13 +35,17 @@
     "goober": "2.2.0"
   },
   "devDependencies": {
+    "@eslint/js": "10.0.1",
     "@happy-dom/global-registrator": "21.0.4",
     "@testing-library/preact": "3.2.6",
     "@types/node": "26.6.11",
     "esbuild": "0.28.2",
+    "eslint": "10.16.0",
+    "eslint-plugin-react-hooks": "7.1.1",
     "happy-dom": "21.0.4",
     "lucide-preact": "1.81.0",
     "preact": "11.3.0",
-    "typescript": "6.0.3"
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0"
   }
 }
