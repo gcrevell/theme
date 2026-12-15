@@ -1,3 +1,4 @@
+export { Alert, type AlertProps, type AlertVariant } from './components/alert.tsx'
 export { Button, buttonColors, type ButtonColor } from './components/button.tsx'
 export { Panel } from './components/panel.tsx'
 export { Card } from './components/card.tsx'
