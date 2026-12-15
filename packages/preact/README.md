@@ -44,6 +44,8 @@ Opening the picker focuses the pressed option, and the arrow keys move between t
 
 `Pill` is a small label. It takes `tone` (`neutral`, `accent`, `success`, `warning`, `error`, `info` or one of the 13 syntax hues, `cyan` through `jade`) and an `icon`, a Lucide icon drawn before its text.
 
+`Progress` takes `value`, `max` (default 100), a required `label` that names it for screen readers, `tone` (`accent`, `success`, `warning`, `error` or `info`), and `animated` to slide to a new value.
+
 ## Change a color
 
 `tokens.css` defines every color as a custom property, such as `--accent-primary`, inside `@layer satellite-nebula`. Your own unlayered CSS beats any layered rule, so a `:root` of yours wins wherever it loads:
