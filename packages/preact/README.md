@@ -48,6 +48,8 @@ Opening the picker focuses the pressed option, and the arrow keys move between t
 
 `Spinner` takes a required `label`, shown after the ring, and `size` (`small` or `large`). It adds no live region, so wrap it in your own if the label should be announced.
 
+`Wordmark` takes the app's `name` and its `glyph`, a Lucide icon or any component that draws an `<svg>`. The glyph is drawn at 62.5% of the tile, so give it no padding of its own. Size it with `--wordmark-gap`, `--wordmark-font-size`, `--wordmark-tile-size` and `--wordmark-tile-radius`, set on a parent element.
+
 ## Change a color
 
 `tokens.css` defines every color as a custom property, such as `--accent-primary`, inside `@layer satellite-nebula`. Your own unlayered CSS beats any layered rule, so a `:root` of yours wins wherever it loads:
