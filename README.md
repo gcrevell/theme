@@ -108,6 +108,8 @@ Its views are SwiftUI versions of the web components, each with an Xcode preview
   label in the accent or another tint.
 - `IconBadge`: an SF Symbol on a circle of its tint.
 - `Card`: a panel headed by an icon badge, a title and an optional pill, like the web `Card`.
+- `SegmentedPicker`: segments with icons that stack at accessibility text sizes, which
+  SwiftUI's segmented `Picker` doesn't do.
 
 The package needs iOS 18. An app still needs its own `AccentColor` asset, set to
 `accent.primary`, for the system controls that take the app's tint.
