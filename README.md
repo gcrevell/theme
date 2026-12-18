@@ -111,6 +111,9 @@ Its views are SwiftUI versions of the web components, each with an Xcode preview
 - `SegmentedPicker`: segments with icons that stack at accessibility text sizes, which
   SwiftUI's segmented `Picker` doesn't do.
 
+`.readableColumn()` keeps a page to a readable width on an iPad, and
+`.animationUnlessReduceMotion(value:)` animates a change unless Reduce Motion is on.
+
 The package needs iOS 18. An app still needs its own `AccentColor` asset, set to
 `accent.primary`, for the system controls that take the app's tint.
 
