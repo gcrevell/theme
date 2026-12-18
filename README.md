@@ -242,6 +242,8 @@ SwiftPM reads each tag as a version. The npm package's
   line, and the zsh prompt.
 - [Pawlaroid](https://github.com/gcrevell/pawlaroid-server): its web pages, which the example
   pages share their surfaces, light mode and controls with.
+- [Pawlaroid for iOS](https://github.com/gcrevell/pawlaroid-ios): its colors and shared
+  views, from the Swift package.
 
 ## License
 
