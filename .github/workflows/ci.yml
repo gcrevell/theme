@@ -84,3 +84,10 @@ jobs:
 
       - run: npm ci
       - run: npm run build-storybook
+
+  swift:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - run: xcodebuild -scheme SatelliteNebula -destination 'generic/platform=iOS Simulator' build
