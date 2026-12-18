@@ -92,6 +92,11 @@ palette color is a `Color` that switches with the appearance, named as in `color
 `Color.accentPrimaryDeep`. `Palette.swift` is generated from the palette too, so don't
 edit it by hand. `Color(light:dark:)` makes a color of the app's own from two hex values.
 
+The design rules below are in Swift too. `color.tint` is a color at 15%, for the fill
+under a pill or an icon badge, `tileTint` is 18% and `faintTint` is 10%.
+`Color.controlFill` is the gray behind a text field or gray button, and `CornerRadius`
+has the corners of a card, a text field and an icon tile.
+
 The package needs iOS 18. An app still needs its own `AccentColor` asset, set to
 `accent.primary`, for the system controls that take the app's tint.
 
