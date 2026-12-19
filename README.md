@@ -99,7 +99,8 @@ has the corners of a card, a text field and an icon tile.
 
 Its views are SwiftUI versions of the web components, each with an Xcode preview:
 
-- `Pill`: a short status, like Connected, in its tone.
+- `Pill`: a short status, like Connected, in its tone. It leads with a dot, or with a symbol, and
+  `showsDot: false` leaves the dot out for a category, like a type.
 - `Callout`: an error, a warning or a tip, like the web `Alert`. VoiceOver reads out an
   error or warning when it appears.
 - `FormField`: a text field's box, with its label above it and a ring while it's focused or
