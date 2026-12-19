@@ -23,7 +23,7 @@ function alignedLines(tokens) {
 function tokensOf(palette) {
   return Object.entries(palette)
     .filter(([group]) => !notColors.includes(group))
-    .flatMap(([group, colors]) => Object.entries(colors).map(([key, color]) => ({ group, key, name: tokenName(group, key), value: tokenValue(group, key, color) })));
+    .flatMap(([group, colors]) => Object.entries(colors).map(([key, color]) => ({ group, key, color, name: tokenName(group, key), value: tokenValue(group, key, color) })));
 }
 
 function buildColorTs(tokens) {
@@ -33,6 +33,34 @@ function buildColorTs(tokens) {
     'export const color = {',
     ...entries,
     '} as const',
+    '',
+  ].join('\n');
+}
+
+function swiftColor(group, key, value) {
+  const hex = value.match(/^#([0-9A-F]{6})$/i);
+  if (hex) return { hex: `0x${hex[1].toUpperCase()}`, opacity: 1 };
+  const rgb = value.match(/^rgb\((\d+) (\d+) (\d+) \/ ([\d.]+)\)$/);
+  if (!rgb) throw new Error(`${group}.${key} is ${value}, which isn't #RRGGBB or rgb(R G B / A): write it as one of those in color-palette.json, or teach swiftColor in scripts/build-tokens.mjs to read it`);
+  const hexDigits = rgb.slice(1, 4).map((channel) => Number(channel).toString(16).padStart(2, '0').toUpperCase()).join('');
+  return { hex: `0x${hexDigits}`, opacity: Number(rgb[4]) };
+}
+
+function buildSwift(tokens) {
+  const colors = tokens.flatMap(({ group, key, color }) => {
+    const light = swiftColor(group, key, color.light);
+    const dark = swiftColor(group, key, color.dark);
+    const opacities = light.opacity === 1 && dark.opacity === 1 ? '' : `, lightOpacity: ${light.opacity}, darkOpacity: ${dark.opacity}`;
+    const use = color.use ? [`    /// ${color.use[0].toUpperCase()}${color.use.slice(1)}${color.use.endsWith('.') ? '' : '.'}`] : [];
+    return [...use, `    public static let ${group}${key[0].toUpperCase()}${key.slice(1)} = Color(light: ${light.hex}, dark: ${dark.hex}${opacities})`];
+  });
+  return [
+    '// Generated from color-palette.json by scripts/build-tokens.mjs. Run npm run tokens.',
+    'import SwiftUI',
+    '',
+    'extension Color {',
+    ...colors,
+    '}',
     '',
   ].join('\n');
 }
@@ -70,11 +98,12 @@ function fail(message) {
 const args = process.argv.slice(2);
 const check = args.includes('--check');
 const positional = args.filter((arg) => arg !== '--check');
-if (positional.some((arg) => arg.startsWith('--'))) fail('usage: node scripts/build-tokens.mjs [--check] [palette.json [tokens.css [color.ts]]]');
+if (positional.some((arg) => arg.startsWith('--'))) fail('usage: node scripts/build-tokens.mjs [--check] [palette.json [tokens.css [color.ts [Palette.swift]]]]');
 const [
   palettePath = path.join(root, 'color-palette.json'),
   cssPath = path.join(root, 'kit/tokens.css'),
   colorTsPath = path.join(root, 'packages/preact/src/color.ts'),
+  swiftPath = path.join(root, 'Sources/SatelliteNebula/Palette.swift'),
 ] = positional;
 if (!fs.existsSync(palettePath)) fail(`${palettePath} not found: pass the palette's path, or run from the repo`);
 let outputs;
@@ -83,6 +112,7 @@ try {
   outputs = [
     { file: cssPath, label: 'kit/tokens.css', content: buildCss(tokens) },
     { file: colorTsPath, label: 'packages/preact/src/color.ts', content: buildColorTs(tokens) },
+    { file: swiftPath, label: 'Sources/SatelliteNebula/Palette.swift', content: buildSwift(tokens) },
   ];
 } catch (error) {
   fail(`${palettePath}: ${error.message}`);

@@ -41,6 +41,7 @@ editor widget. The example pages show it on the web and on iPhone.
 | [`color-palette.json`](color-palette.json) | The palette, and the source of truth for its colours, each with a dark and a light value |
 | [`kit/`](kit) | The palette as CSS custom properties ([`tokens.css`](kit/tokens.css), generated from it by [`scripts/build-tokens.mjs`](scripts/build-tokens.mjs)), and the component styles and theme picker the example pages share |
 | [`packages/preact/`](packages/preact) | `@satellite-nebula/preact`, the Preact components built on the palette, with [`color.ts`](packages/preact/src/color.ts) naming each color |
+| [`Package.swift`](Package.swift), [`Sources/SatelliteNebula/`](Sources/SatelliteNebula) | `SatelliteNebula`, a Swift package for iOS apps, with the palette as SwiftUI colors in [`Palette.swift`](Sources/SatelliteNebula/Palette.swift) |
 | [`example-dashboard.html`](example-dashboard.html), [`example-landing.html`](example-landing.html) | A sample dashboard and landing page |
 | [`example-ios.html`](example-ios.html) | A sample iPhone app, drawn as four screens with native iOS controls |
 | [`example-components.html`](example-components.html) | Every control the web pages use, each with a live demo and the props its component takes |
@@ -80,6 +81,19 @@ The surfaces were once a dark violet ramp, from the VS Code theme the palette st
 as. Grey surfaces replaced it, the way [Pawlaroid](https://github.com/gcrevell/pawlaroid-server)'s
 web pages look, along with a light mode. The Xcode theme in
 [`app themes/`](app%20themes) still uses the violet ramp.
+
+### In an iOS app
+
+Add this repo as a Swift package in Xcode (**File › Add Package Dependencies**, then
+`https://github.com/gcrevell/theme`), pinned to an exact version: a tag such as
+`v2026.12.4`, which SwiftPM reads as 2026.12.4. Then `import SatelliteNebula`. Each
+palette color is a `Color` that switches with the appearance, named as in `color.ts`:
+`surface.page` is `Color.surfacePage`, and `accent.primaryDeep` is
+`Color.accentPrimaryDeep`. `Palette.swift` is generated from the palette too, so don't
+edit it by hand. `Color(light:dark:)` makes a color of the app's own from two hex values.
+
+The package needs iOS 18. An app still needs its own `AccentColor` asset, set to
+`accent.primary`, for the system controls that take the app's tint.
 
 ## Design rules
 
@@ -131,14 +145,14 @@ Then open <http://localhost:6006>.
 ## Checking a change
 
 A color change goes into [`color-palette.json`](color-palette.json), and then
-`npm run tokens` regenerates [`kit/tokens.css`](kit/tokens.css) and
-`packages/preact/src/color.ts` from it. It also goes into
+`npm run tokens` regenerates [`kit/tokens.css`](kit/tokens.css),
+`packages/preact/src/color.ts` and `Sources/SatelliteNebula/Palette.swift` from it. It also goes into
 `app themes/obsidian/theme.css` if the theme uses that color
 ([its README](app%20themes/obsidian/README.md#structure-of-themecss) says where), which
 keeps its own copy. So do the projects built on the palette.
 
-CI runs six checks on every pull request. Run them locally, with Node.js 26, before you
-push:
+CI runs seven checks on every pull request. Run them locally, with Node.js 26 and Xcode,
+before you push:
 
 ```sh
 npm install
@@ -148,13 +162,15 @@ npm run lint
 npm run tokens -- --check
 npm run build
 npm run build-storybook
+xcodebuild -scheme SatelliteNebula -destination 'generic/platform=iOS Simulator' build
 ```
 
 `npm test` runs the script tests and the tests of `packages/preact`, `npm run typecheck`
 type-checks the package, `npm run lint` lints it with ESLint and the React hooks rules,
 and `npm run tokens -- --check` fails if the generated files are out of date with the
 palette. `npm run build` builds the package, and
-`npm run build-storybook` builds Storybook.
+`npm run build-storybook` builds Storybook. `xcodebuild` builds the Swift package, which
+should finish with no warnings.
 
 Each example page carries a copy of the kit in its `<style data-kit>` and
 `<script data-kit>` blocks. After changing anything in `kit/`, copy it into the pages:
@@ -194,7 +210,8 @@ Every push to `main` is tagged with a CalVer version, `vYYYY.M.N`
 `@satellite-nebula/preact` ships, in `packages/preact/` or `kit/tokens.css`, the
 workflow publishes the package to [npm](https://www.npmjs.com/package/@satellite-nebula/preact)
 at that version, with provenance and no stored token. A push that only touches the
-docs or the example pages gets a tag and no release. The package's
+docs or the example pages gets a tag and no release. The Swift package needs no release:
+SwiftPM reads each tag as a version. The npm package's
 [README](packages/preact/README.md) says how to use it.
 
 ## Used by
