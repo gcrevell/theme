@@ -109,7 +109,8 @@ Its views are SwiftUI versions of the web components, each with an Xcode preview
   label in the accent or another tint.
 - `IconBadge`: an SF Symbol on a circle of its tint, or on a rounded tile with `shape: .tile`, as
   on a list row.
-- `Card`: a panel headed by an icon badge, a title and an optional pill, like the web `Card`.
+- `Card`: a panel headed by an icon badge, a title, an optional subtitle under it and an optional
+  pill, like the web `Card`.
 - `StatTile`: a label over one large figure, with an optional unit and lines below, such as a
   change against the last period. Two to a row in a `Grid`.
 - `SegmentedPicker`: segments with icons that stack at accessibility text sizes, which
