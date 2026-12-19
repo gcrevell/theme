@@ -53,7 +53,7 @@ public struct Card<Content: View>: View {
         Card("Server", systemImage: "server.rack", tint: .syntaxCyan, pill: Pill("Connected", tone: .stateSuccess)) {
             Text("http://192.168.1.20:7875").font(.callout.monospaced())
         }
-        Card("Grams by day", subtitle: "Your grams, by type", systemImage: "chart.bar", tint: .syntaxLime, pill: Pill("This week", tone: .accentPrimary)) {
+        Card("Requests by day", subtitle: "Your requests, by status", systemImage: "chart.bar", tint: .syntaxLime, pill: Pill("This week", tone: .accentPrimary)) {
             Text("Chart goes here")
         }
         Card("Account", systemImage: "person", tint: .accentPrimary) {
