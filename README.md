@@ -41,7 +41,7 @@ editor widget. The example pages show it on the web and on iPhone.
 | [`color-palette.json`](color-palette.json) | The palette, and the source of truth for its colours, each with a dark and a light value |
 | [`kit/`](kit) | The palette as CSS custom properties ([`tokens.css`](kit/tokens.css), generated from it by [`scripts/build-tokens.mjs`](scripts/build-tokens.mjs)), and the component styles and theme picker the example pages share |
 | [`packages/preact/`](packages/preact) | `@satellite-nebula/preact`, the Preact components built on the palette, with [`color.ts`](packages/preact/src/color.ts) naming each color |
-| [`Package.swift`](Package.swift), [`Sources/SatelliteNebula/`](Sources/SatelliteNebula) | `SatelliteNebula`, a Swift package for iOS apps, with the palette as SwiftUI colors in [`Palette.swift`](Sources/SatelliteNebula/Palette.swift) |
+| [`Package.swift`](Package.swift), [`Sources/SatelliteNebula/`](Sources/SatelliteNebula) | `SatelliteNebula`, a Swift package for iOS and macOS apps, with the palette as SwiftUI colors in [`Palette.swift`](Sources/SatelliteNebula/Palette.swift) |
 | [`example-dashboard.html`](example-dashboard.html), [`example-landing.html`](example-landing.html) | A sample dashboard and landing page |
 | [`example-ios.html`](example-ios.html) | A sample iPhone app, drawn as four screens with native iOS controls |
 | [`example-components.html`](example-components.html) | Every control the web pages use, each with a live demo and the props its component takes |
@@ -82,7 +82,7 @@ as. Grey surfaces replaced it, the way [Pawlaroid](https://github.com/gcrevell/p
 web pages look, along with a light mode. The Xcode theme in
 [`app themes/`](app%20themes) still uses the violet ramp.
 
-### In an iOS app
+### In an iOS or macOS app
 
 Add this repo as a Swift package in Xcode (**File › Add Package Dependencies**, then
 `https://github.com/gcrevell/theme`), pinned to an exact version: a tag such as
@@ -115,11 +115,11 @@ Its views are SwiftUI versions of the web components, each with an Xcode preview
 - `Toast`: a short notice on glass with an optional action, such as Undo, like the toasts on the
   components page. `.toast($toast)` floats it over the page and clears it after six seconds.
 
-`.readableColumn()` keeps a page to a readable width on an iPad, and
+`.readableColumn()` keeps a page to a readable width on an iPad or a Mac window, and
 `.animationUnlessReduceMotion(value:)` animates a change unless Reduce Motion is on.
 
-The package needs iOS 18. An app still needs its own `AccentColor` asset, set to
-`accent.primary`, for the system controls that take the app's tint.
+The package needs iOS 18 or macOS 14. An app still needs its own `AccentColor` asset,
+set to `accent.primary`, for the system controls that take the app's tint.
 
 ## Design rules
 
@@ -189,14 +189,15 @@ npm run tokens -- --check
 npm run build
 npm run build-storybook
 xcodebuild -scheme SatelliteNebula -destination 'generic/platform=iOS Simulator' build
+xcodebuild -scheme SatelliteNebula -destination 'generic/platform=macOS' build
 ```
 
 `npm test` runs the script tests and the tests of `packages/preact`, `npm run typecheck`
 type-checks the package, `npm run lint` lints it with ESLint and the React hooks rules,
 and `npm run tokens -- --check` fails if the generated files are out of date with the
 palette. `npm run build` builds the package, and
-`npm run build-storybook` builds Storybook. `xcodebuild` builds the Swift package, which
-should finish with no warnings.
+`npm run build-storybook` builds Storybook. The two `xcodebuild`s build the Swift package
+for iOS and for the Mac, and each should finish with no warnings.
 
 Each example page carries a copy of the kit in its `<style data-kit>` and
 `<script data-kit>` blocks. After changing anything in `kit/`, copy it into the pages:
