@@ -1,14 +1,14 @@
 import SwiftUI
 
-/// Segments side by side, or one above the other at accessibility text sizes. SwiftUI's segmented `Picker`
-/// drops the icons and doesn't grow with Dynamic Type.
+/// Segments side by side, or one above the other at accessibility text sizes, each with an optional icon.
+/// SwiftUI's segmented `Picker` drops the icons and doesn't grow with Dynamic Type.
 public struct SegmentedPicker<Value: Hashable>: View {
     public struct Segment {
         let title: String
-        let systemImage: String
+        let systemImage: String?
         let value: Value
 
-        public init(_ title: String, systemImage: String, value: Value) {
+        public init(_ title: String, systemImage: String? = nil, value: Value) {
             self.title = title
             self.systemImage = systemImage
             self.value = value
@@ -47,7 +47,9 @@ public struct SegmentedPicker<Value: Hashable>: View {
             withAnimation(reduceMotion ? nil : .smooth) { selection = segment.value }
         } label: {
             HStack(spacing: 6) {
-                Image(systemName: segment.systemImage).accessibilityHidden(true)
+                if let systemImage = segment.systemImage {
+                    Image(systemName: systemImage).accessibilityHidden(true)
+                }
                 Text(segment.title)
             }
             .font(.subheadline.weight(isChosen ? .semibold : .medium))
@@ -70,9 +72,15 @@ public struct SegmentedPicker<Value: Hashable>: View {
 
 #Preview {
     @Previewable @State var selection = 0
-    SegmentedPicker("Sign in with", selection: $selection, segments: [
-        .init("Password", systemImage: "key", value: 0), .init("QR code", systemImage: "qrcode", value: 1),
-    ])
+    @Previewable @State var period = 0
+    VStack(spacing: 16) {
+        SegmentedPicker("Sign in with", selection: $selection, segments: [
+            .init("Password", systemImage: "key", value: 0), .init("QR code", systemImage: "qrcode", value: 1),
+        ])
+        SegmentedPicker("Period", selection: $period, segments: [
+            .init("Week", value: 0), .init("Month", value: 1), .init("Year", value: 2), .init("All", value: 3),
+        ])
+    }
     .padding(16)
     .background(Color.surfacePanel)
 }

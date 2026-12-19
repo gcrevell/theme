@@ -112,8 +112,8 @@ Its views are SwiftUI versions of the web components, each with an Xcode preview
 - `Card`: a panel headed by an icon badge, a title and an optional pill, like the web `Card`.
 - `StatTile`: a label over one large figure, with an optional unit and lines below, such as a
   change against the last period. Two to a row in a `Grid`.
-- `SegmentedPicker`: segments with icons that stack at accessibility text sizes, which
-  SwiftUI's segmented `Picker` doesn't do.
+- `SegmentedPicker`: segments with optional icons that stack at accessibility text sizes,
+  which SwiftUI's segmented `Picker` doesn't do.
 - `Toast`: a short notice on glass with an optional action, such as Undo, like the toasts on the
   components page. `.toast($toast)` floats it over the page and clears it after six seconds.
 
