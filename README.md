@@ -97,6 +97,10 @@ under a pill or an icon badge, `tileTint` is 18% and `faintTint` is 10%.
 `Color.controlFill` is the gray behind a text field or gray button, and `CornerRadius`
 has the corners of a card, a text field and an icon tile.
 
+Its views are SwiftUI versions of the web components, each with an Xcode preview:
+
+- `Pill`: a short status, like Connected, in its tone.
+
 The package needs iOS 18. An app still needs its own `AccentColor` asset, set to
 `accent.primary`, for the system controls that take the app's tint.
 
