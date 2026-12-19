@@ -1,16 +1,18 @@
 import SwiftUI
 
-/// A panel on the page, headed by an `IconBadge`, its title and an optional `Pill`, with `content` below.
-/// The pill moves under the title when they don't fit side by side.
+/// A panel on the page, headed by an `IconBadge`, its title with an optional subtitle under it and an optional `Pill`,
+/// with `content` below. The pill moves under the title when they don't fit side by side.
 public struct Card<Content: View>: View {
     let title: String
+    let subtitle: String?
     let systemImage: String
     let tint: Color
     let pill: Pill?
     let content: Content
 
-    public init(_ title: String, systemImage: String, tint: Color, pill: Pill? = nil, @ViewBuilder content: () -> Content) {
+    public init(_ title: String, subtitle: String? = nil, systemImage: String, tint: Color, pill: Pill? = nil, @ViewBuilder content: () -> Content) {
         self.title = title
+        self.subtitle = subtitle
         self.systemImage = systemImage
         self.tint = tint
         self.pill = pill
@@ -35,7 +37,14 @@ public struct Card<Content: View>: View {
     }
 
     private var heading: some View {
-        Text(title).font(.headline).accessibilityAddTraits(.isHeader)
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title).font(.headline)
+            if let subtitle {
+                Text(subtitle).font(.footnote).foregroundStyle(Color.textMuted)
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
     }
 }
 
@@ -43,6 +52,9 @@ public struct Card<Content: View>: View {
     VStack(spacing: 12) {
         Card("Server", systemImage: "server.rack", tint: .syntaxCyan, pill: Pill("Connected", tone: .stateSuccess)) {
             Text("http://192.168.1.20:7875").font(.callout.monospaced())
+        }
+        Card("Requests by day", subtitle: "Your requests, by status", systemImage: "chart.bar", tint: .syntaxLime, pill: Pill("This week", tone: .accentPrimary)) {
+            Text("Chart goes here")
         }
         Card("Account", systemImage: "person", tint: .accentPrimary) {
             Text("Signed in as alex")
