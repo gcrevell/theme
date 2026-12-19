@@ -106,7 +106,7 @@ Its views are SwiftUI versions of the web components, each with an Xcode preview
 - `FormField`: a text field's box, with its label above it and a ring while it's focused or
   wrong, like the web `TextField`. `ClearButton` empties it.
 - `GrayCapsuleButtonStyle` (`.grayCapsule`): a full-width button on a gray capsule, with its
-  label in the accent or another tint.
+  label in the accent or another tint, or in `textMuted` while it's disabled.
 - `IconBadge`: an SF Symbol on a circle of its tint, or on a rounded tile with `shape: .tile`, as
   on a list row.
 - `Card`: a panel headed by an icon badge, a title and an optional pill, like the web `Card`.
