@@ -104,6 +104,8 @@ Its views are SwiftUI versions of the web components, each with an Xcode preview
   error or warning when it appears.
 - `FormField`: a text field's box, with its label above it and a ring while it's focused or
   wrong, like the web `TextField`. `ClearButton` empties it.
+- `GrayCapsuleButtonStyle` (`.grayCapsule`): a full-width button on a gray capsule, with its
+  label in the accent or another tint.
 
 The package needs iOS 18. An app still needs its own `AccentColor` asset, set to
 `accent.primary`, for the system controls that take the app's tint.
