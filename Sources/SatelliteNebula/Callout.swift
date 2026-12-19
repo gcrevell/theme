@@ -110,12 +110,12 @@ public struct Callout: View {
 
 private struct PhotoThumbnail: View {
     let data: Data
-    @State private var image: UIImage?
+    @State private var image: Image?
 
     var body: some View {
         Group {
             if let image {
-                Image(uiImage: image).resizable().scaledToFill()
+                image.resizable().scaledToFill()
             } else {
                 Image(systemName: "photo").foregroundStyle(Color.textMuted)
             }
@@ -127,11 +127,31 @@ private struct PhotoThumbnail: View {
         .task(id: data) { image = await thumbnail() }
     }
 
-    private func thumbnail() async -> UIImage? {
+    #if canImport(UIKit)
+    private func thumbnail() async -> Image? {
         guard let photo = UIImage(data: data), photo.size.width > 0, photo.size.height > 0 else { return nil }
         let scale = 180 / min(photo.size.width, photo.size.height)
         return await photo.byPreparingThumbnail(ofSize: .init(width: photo.size.width * scale, height: photo.size.height * scale))
+            .map(Image.init(uiImage:))
     }
+    #else
+    private func thumbnail() async -> Image? {
+        await Self.thumbnail(of: data).map { Image(decorative: $0, scale: 1) }
+    }
+
+    private nonisolated static func thumbnail(of data: Data) async -> CGImage? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let width = properties[kCGImagePropertyPixelWidth] as? Int, let height = properties[kCGImagePropertyPixelHeight] as? Int,
+              width > 0, height > 0
+        else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: 180 * max(width, height) / min(width, height),
+        ]
+        return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
+    }
+    #endif
 }
 
 #Preview {
