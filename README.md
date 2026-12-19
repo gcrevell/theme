@@ -102,6 +102,8 @@ Its views are SwiftUI versions of the web components, each with an Xcode preview
 - `Pill`: a short status, like Connected, in its tone.
 - `Callout`: an error, a warning or a tip, like the web `Alert`. VoiceOver reads out an
   error or warning when it appears.
+- `FormField`: a text field's box, with its label above it and a ring while it's focused or
+  wrong, like the web `TextField`. `ClearButton` empties it.
 
 The package needs iOS 18. An app still needs its own `AccentColor` asset, set to
 `accent.primary`, for the system controls that take the app's tint.
