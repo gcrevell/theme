@@ -110,6 +110,8 @@ Its views are SwiftUI versions of the web components, each with an Xcode preview
 - `Card`: a panel headed by an icon badge, a title and an optional pill, like the web `Card`.
 - `SegmentedPicker`: segments with icons that stack at accessibility text sizes, which
   SwiftUI's segmented `Picker` doesn't do.
+- `Toast`: a short notice on glass with an optional action, such as Undo, like the toasts on the
+  components page. `.toast($toast)` floats it over the page and clears it after six seconds.
 
 `.readableColumn()` keeps a page to a readable width on an iPad, and
 `.animationUnlessReduceMotion(value:)` animates a change unless Reduce Motion is on.
