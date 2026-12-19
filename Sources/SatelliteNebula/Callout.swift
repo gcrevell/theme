@@ -40,8 +40,6 @@ public struct Callout: View {
     let announces: Bool
 
     @ScaledMetric(relativeTo: .subheadline) private var iconSize = 20.0
-    @ScaledMetric(relativeTo: .subheadline) private var tileSize = 30.0
-    @ScaledMetric(relativeTo: .subheadline) private var tileIconSize = 18.0
     @AccessibilityFocusState private var isFocused: Bool
 
     public init(_ variant: Variant, title: String? = nil, message: String, systemImage: String? = nil, photo: Data? = nil, announces: Bool = true) {
@@ -82,9 +80,7 @@ public struct Callout: View {
 
     private var tip: some View {
         HStack(alignment: .top, spacing: 12) {
-            icon(tileIconSize)
-                .frame(width: tileSize, height: tileSize)
-                .background(variant.tone.tileTint, in: .rect(cornerRadius: CornerRadius.tile))
+            IconBadge(systemImage, tint: variant.tone, shape: .tile)
                 .padding(.top, 1)
             text.foregroundStyle(Color.textSecondary)
         }
