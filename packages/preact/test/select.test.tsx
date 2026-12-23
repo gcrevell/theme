@@ -119,6 +119,15 @@ test('Escape closes a Select’s list without a pick, and focuses the button', (
   assert.ok(document.activeElement === button)
 })
 
+for (const shiftKey of [false, true]) {
+  test(`${shiftKey ? 'Shift+Tab' : 'Tab'} from an option closes a Select’s list and lets focus move on`, () => {
+    const { button } = renderSelect()
+    fireEvent.keyDown(button, { key: 'ArrowDown' })
+    assert.equal(fireEvent.keyDown(option('us-east'), { key: 'Tab', shiftKey }), true)
+    assert.equal(button.getAttribute('aria-expanded'), 'false')
+  })
+}
+
 for (const [how, leave] of [
   ['a pointer press outside', (outside: HTMLElement) => fireEvent.pointerDown(outside)],
   ['focus moving outside', (outside: HTMLElement, focused: HTMLElement) => fireEvent(focused, new FocusEvent('focusout', { bubbles: true, relatedTarget: outside }))],
@@ -144,7 +153,7 @@ test('a Select’s list closes when the Select becomes disabled', () => {
   assert.equal(button.getAttribute('aria-expanded'), 'false')
 })
 
-test('a Select’s list stays until its fade-out ends, and hides at once when nothing animates', () => {
+test('a Select’s list stays until its own fade-out ends or is cut short, and hides at once when nothing animates', () => {
   const { button } = renderSelect()
   const list = document.getElementById(button.getAttribute('aria-controls') ?? '')!
   fireEvent.click(button)
@@ -152,9 +161,16 @@ test('a Select’s list stays until its fade-out ends, and hides at once when no
   fireEvent.click(button)
   assert.equal(list.hidden, false)
   assert.ok(list.hasAttribute('data-closing') && list.inert)
+  fireEvent.animationEnd(list.firstElementChild!)
+  fireEvent(list, new AnimationEvent('animationcancel', { bubbles: true }))
+  assert.equal(list.hidden, false)
   fireEvent.animationEnd(list)
   assert.equal(list.hidden, true)
+  fireEvent.click(button)
+  fireEvent.click(button)
   list.getAnimations = () => []
+  fireEvent(list, new AnimationEvent('animationcancel', { bubbles: true }))
+  assert.equal(list.hidden, true)
   fireEvent.click(button)
   fireEvent.click(button)
   assert.equal(list.hidden, true)

@@ -139,6 +139,7 @@ export function Select({ label, 'aria-labelledby': labelledBy, options, value, o
     const index = items.indexOf(event.target as HTMLElement)
     const arrow = event.key === 'ArrowDown' || event.key === 'ArrowUp'
     const next = ({ ArrowDown: index + 1, ArrowUp: index - 1, Home: 0, End: items.length - 1 } as Record<string, number | undefined>)[event.key]
+    if (event.key === 'Tab') return show(false)
     if (event.key === 'Escape' && open) show(false, { returnFocus: true })
     else if (index === -1 && arrow && open) focusChosen()
     else if (index === -1 && arrow) show(true)
@@ -180,7 +181,7 @@ export function Select({ label, 'aria-labelledby': labelledBy, options, value, o
         <span id={`${id}-value`}>{options.find((option) => option.value === value)?.label}</span>
         <ChevronDown aria-hidden="true" />
       </button>
-      <ul class={listClass} id={`${id}-list`} role="listbox" aria-labelledby={names} tabIndex={-1} hidden={state === 'closed'} data-closing={closing || undefined} inert={closing} onAnimationEnd={finishClosing} ref={list}>
+      <ul class={listClass} id={`${id}-list`} role="listbox" aria-labelledby={names} tabIndex={-1} hidden={state === 'closed'} data-closing={closing || undefined} inert={closing} onAnimationEnd={(event) => { if (event.target === event.currentTarget) finishClosing() }} onAnimationCancel={() => { if (!list.current?.getAnimations?.().length) finishClosing() }} ref={list}>
         {options.map((option, index) => (
           <li key={option.value} class={optionClass} role="option" tabIndex={-1} aria-selected={option.value === value} aria-labelledby={`${id}-${index}`} aria-describedby={option.description === undefined ? undefined : `${id}-${index}-description`} onClick={() => pick(option)}>
             <span><span id={`${id}-${index}`}>{option.label}</span>{option.description !== undefined && <small id={`${id}-${index}-description`}>{option.description}</small>}</span>
