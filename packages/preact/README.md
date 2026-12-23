@@ -52,6 +52,8 @@ Opening the picker focuses the pressed option, and the arrow keys move between t
 
 `TextField` is a label over an `<input>`. It takes a required `label`, any `<input>` prop, and `disableAutocapitalize`, `disableAutocorrect` and `disableSpellcheck`. Set `--input-background` to change the input's background.
 
+`Switch` is a checkbox drawn as an iOS switch, for a setting that applies at once. It takes `label`, drawn on its left, and any `<input>` prop such as `checked`, `disabled` and `onChange`. Without a `label`, give it an `aria-label` or `aria-labelledby`.
+
 ## Change a color
 
 `tokens.css` defines every color as a custom property, such as `--accent-primary`, inside `@layer satellite-nebula`. Your own unlayered CSS beats any layered rule, so a `:root` of yours wins wherever it loads:
