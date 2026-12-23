@@ -50,6 +50,8 @@ Opening the picker focuses the pressed option, and the arrow keys move between t
 
 `Wordmark` takes the app's `name` and its `glyph`, a Lucide icon or any component that draws an `<svg>`. The glyph is drawn at 62.5% of the tile, so give it no padding of its own. Size it with `--wordmark-gap`, `--wordmark-font-size`, `--wordmark-tile-size` and `--wordmark-tile-radius`, set on a parent element.
 
+`Tabs` is a row of links drawn like tabs, in a `<nav>` named by its required `label`. It takes `links`, a list of `{ href, name }`, and `current`, the `href` of the open page, which gets `aria-current="page"` and an underline. On a narrow screen the row scrolls sideways.
+
 `TextField` is a label over an `<input>`. It takes a required `label`, any `<input>` prop, and `disableAutocapitalize`, `disableAutocorrect` and `disableSpellcheck`. Set `--input-background` to change the input's background.
 
 `Switch` is a checkbox drawn as an iOS switch, for a setting that applies at once. It takes `label`, drawn on its left, and any `<input>` prop such as `checked`, `disabled` and `onChange`. Without a `label`, give it an `aria-label` or `aria-labelledby`.
