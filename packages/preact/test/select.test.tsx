@@ -72,6 +72,103 @@ test('a disabled Select doesn’t open', () => {
   assert.equal(screen.queryByRole('listbox'), null)
 })
 
+const option = (name: string) => screen.getByRole('option', { name })
+
+test('ArrowUp opens a Select’s list on the chosen option', () => {
+  const { button } = renderSelect({ value: 'us-west' })
+  assert.equal(fireEvent.keyDown(button, { key: 'ArrowUp' }), false)
+  assert.equal(button.getAttribute('aria-expanded'), 'true')
+  assert.ok(document.activeElement === option('us-west'))
+})
+
+for (const [key, from, to] of [
+  ['ArrowDown', 'us-east', 'us-west'],
+  ['ArrowDown', 'eu-west', 'us-east'],
+  ['ArrowUp', 'us-west', 'us-east'],
+  ['ArrowUp', 'us-east', 'eu-west'],
+  ['Home', 'eu-west', 'us-east'],
+  ['End', 'us-east', 'eu-west'],
+] as const) {
+  test(`${key} in a Select’s list moves focus from ${from} to ${to}`, () => {
+    const { button } = renderSelect({ value: from })
+    fireEvent.keyDown(button, { key: 'ArrowDown' })
+    assert.ok(document.activeElement === option(from))
+    assert.equal(fireEvent.keyDown(option(from), { key }), false)
+    assert.ok(document.activeElement === option(to))
+  })
+}
+
+for (const [name, key] of [['Enter', 'Enter'], ['Space', ' ']]) {
+  test(`${name} picks the option that has focus, closes the list and focuses the button`, () => {
+    const { button, onChange } = renderSelect()
+    fireEvent.keyDown(button, { key: 'ArrowDown' })
+    fireEvent.keyDown(option('us-east'), { key: 'ArrowDown' })
+    assert.equal(fireEvent.keyDown(option('us-west'), { key }), false)
+    assert.deepEqual(onChange.mock.calls.map((call) => call.arguments), [['us-west']])
+    assert.equal(button.getAttribute('aria-expanded'), 'false')
+    assert.ok(document.activeElement === button)
+  })
+}
+
+test('Escape closes a Select’s list without a pick, and focuses the button', () => {
+  const { button, onChange } = renderSelect()
+  fireEvent.keyDown(button, { key: 'ArrowDown' })
+  assert.equal(fireEvent.keyDown(option('us-east'), { key: 'Escape' }), false)
+  assert.equal(button.getAttribute('aria-expanded'), 'false')
+  assert.equal(onChange.mock.callCount(), 0)
+  assert.ok(document.activeElement === button)
+})
+
+for (const [how, leave] of [
+  ['a pointer press outside', (outside: HTMLElement) => fireEvent.pointerDown(outside)],
+  ['focus moving outside', (outside: HTMLElement, focused: HTMLElement) => fireEvent(focused, new FocusEvent('focusout', { bubbles: true, relatedTarget: outside }))],
+] as const) {
+  test(`${how} closes a Select’s list and leaves focus alone`, () => {
+    render(<><Select label="Region" options={regions} value="us-east" /><button type="button">Outside</button></>)
+    const button = screen.getByRole('button', { name: /^Region/ })
+    fireEvent.keyDown(button, { key: 'ArrowDown' })
+    const focused = option('us-east')
+    fireEvent.pointerDown(option('us-west'))
+    assert.equal(button.getAttribute('aria-expanded'), 'true')
+    leave(screen.getByRole('button', { name: 'Outside' }), focused)
+    assert.equal(button.getAttribute('aria-expanded'), 'false')
+    assert.ok(document.activeElement === focused)
+  })
+}
+
+test('a Select’s list closes when the Select becomes disabled', () => {
+  const { rerender } = render(<Select label="Region" options={regions} value="us-east" />)
+  const button = screen.getByRole('button', { name: /^Region/ })
+  fireEvent.click(button)
+  rerender(<Select label="Region" options={regions} value="us-east" disabled />)
+  assert.equal(button.getAttribute('aria-expanded'), 'false')
+})
+
+test('a Select’s list stays until its fade-out ends, and hides at once when nothing animates', () => {
+  const { button } = renderSelect()
+  const list = document.getElementById(button.getAttribute('aria-controls') ?? '')!
+  fireEvent.click(button)
+  list.getAnimations = () => [{} as Animation]
+  fireEvent.click(button)
+  assert.equal(list.hidden, false)
+  assert.ok(list.hasAttribute('data-closing') && list.inert)
+  fireEvent.animationEnd(list)
+  assert.equal(list.hidden, true)
+  list.getAnimations = () => []
+  fireEvent.click(button)
+  fireEvent.click(button)
+  assert.equal(list.hidden, true)
+})
+
+test('the styles Goober adds fade the list in and out only when motion is not reduced', () => {
+  renderSelect()
+  const list = document.querySelector('[role=listbox]')!.className
+  const styles = [...document.querySelectorAll('style#_goober')].map((style) => style.textContent).join('')
+  const outsideMotionQuery = styles.replace(/@media\s*\(prefers-reduced-motion:\s*no-preference\)\s*\{(?:[^{}]|\{[^{}]*\})*\}/g, '')
+  assert.match(styles, new RegExp(String.raw`@media\s*\(prefers-reduced-motion:\s*no-preference\)\s*\{\.${list}:not\(\[hidden\]\)\{animation:go\d+ 160ms[^}]*\}\.${list}\[data-closing\]\{animation:go\d+ 120ms ease-in forwards;\}\}`))
+  assert.doesNotMatch(outsideMotionQuery, new RegExp(String.raw`\.${list}[^{]*\{[^}]*animation`))
+})
+
 test('a Select’s root keeps the select class beside its Goober classes', () => {
   const { button } = renderSelect()
   const root = button.parentElement!

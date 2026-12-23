@@ -42,3 +42,20 @@ export const WithDescriptions: Story = {
 }
 
 export const Disabled: Story = { args: { disabled: true } }
+
+export const LongList: Story = {
+  args: {
+    label: 'Zone',
+    value: 'zone-12',
+    options: Array.from({ length: 24 }, (_, index) => ({ value: `zone-${index + 1}`, label: `zone-${index + 1}` })),
+  },
+}
+
+export const OneAfterAnother: Story = {
+  render: (args) => (
+    <div style={{ display: 'grid', gap: 16 }}>
+      <PickableSelect {...args} />
+      <PickableSelect label="Backup region" options={regions} value="eu-west" />
+    </div>
+  ),
+}

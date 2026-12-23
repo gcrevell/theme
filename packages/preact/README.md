@@ -58,6 +58,8 @@ Opening the picker focuses the pressed option, and the arrow keys move between t
 
 `Select` is a button that opens a list of choices and picks one. It takes a `label` drawn above it, or an `aria-labelledby` instead when the page names it elsewhere, `options` (each a `value`, a `label` and an optional `description` shown under it), `value`, `onChange(value)` and `disabled`.
 
+Opening the list focuses the chosen option. The up and down arrows open it from the button, then move between the options and wrap around; Home and End go to the first and last, and Enter or Space picks. A pick or Escape closes it and returns focus to the button. A pointer press outside, focus moving outside, or `disabled` turning on closes it and leaves focus alone. The list fades and scales in and out, unless the user prefers reduced motion, which opens and closes it at once.
+
 ## Change a color
 
 `tokens.css` defines every color as a custom property, such as `--accent-primary`, inside `@layer satellite-nebula`. Your own unlayered CSS beats any layered rule, so a `:root` of yours wins wherever it loads:
