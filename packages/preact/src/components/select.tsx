@@ -120,9 +120,9 @@ export function Select({ label, 'aria-labelledby': labelledBy, options, value, o
         <ChevronDown aria-hidden="true" />
       </button>
       <ul class={listClass} id={`${id}-list`} role="listbox" aria-labelledby={names} tabIndex={-1} hidden={!open}>
-        {options.map((option) => (
-          <li key={option.value} class={optionClass} role="option" aria-selected={option.value === value} onClick={() => pick(option)}>
-            <span>{option.label}{option.description !== undefined && <small>{option.description}</small>}</span>
+        {options.map((option, index) => (
+          <li key={option.value} class={optionClass} role="option" aria-selected={option.value === value} aria-labelledby={`${id}-${index}`} aria-describedby={option.description === undefined ? undefined : `${id}-${index}-description`} onClick={() => pick(option)}>
+            <span><span id={`${id}-${index}`}>{option.label}</span>{option.description !== undefined && <small id={`${id}-${index}-description`}>{option.description}</small>}</span>
             <Check aria-hidden="true" />
           </li>
         ))}

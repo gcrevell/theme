@@ -1,12 +1,10 @@
 import './helpers/dom.ts'
 import { strict as assert } from 'node:assert'
-import { afterEach, mock, test } from 'node:test'
+import { mock, test } from 'node:test'
 import { fireEvent, render, screen } from '@testing-library/preact'
 import { Select, type SelectOption } from '../src/index.ts'
 
 const regions: SelectOption[] = ['us-east', 'us-west', 'eu-west'].map((region) => ({ value: region, label: region }))
-
-afterEach(() => mock.restoreAll())
 
 function renderSelect(props: { value?: string, disabled?: boolean, options?: SelectOption[] } = {}) {
   const onChange = mock.fn((value: string) => value)
@@ -59,12 +57,11 @@ test('only the chosen option has aria-selected="true"', () => {
   assert.deepEqual(selected, ['false', 'true', 'false'])
 })
 
-test('an option’s description shows with it', () => {
+test('an option’s description shows with it, and describes it without joining its name', () => {
   const { button } = renderSelect({ options: [{ value: 'edit', label: 'Just the edit', description: 'The original is deleted' }], value: 'edit' })
   fireEvent.click(button)
-  const option = screen.getByRole('option')
+  const option = screen.getByRole('option', { name: 'Just the edit', description: 'The original is deleted' })
   assert.ok(screen.getByText('The original is deleted').closest('[role=option]') === option)
-  assert.equal(option.textContent, 'Just the editThe original is deleted')
 })
 
 test('a disabled Select doesn’t open', () => {
