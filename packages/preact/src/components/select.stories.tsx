@@ -21,7 +21,8 @@ const meta = {
     onChange: { control: false, description: 'Called with the picked option’s value' },
   },
   render: (args) => <PickableSelect {...args} />,
-  decorators: [(Story: ComponentType) => <div style={{ maxWidth: 320 }}><Story /></div>],
+  parameters: { minHeight: 320 },
+  decorators: [(Story: ComponentType, { parameters }: { parameters: { minHeight?: number } }) => <div style={{ maxWidth: 320, minHeight: parameters.minHeight }}><Story /></div>],
 } satisfies Meta<typeof Select>
 
 export default meta
@@ -30,6 +31,7 @@ type Story = StoryObj<typeof meta>
 export const Plain: Story = {}
 
 export const WithDescriptions: Story = {
+  parameters: { minHeight: 250 },
   args: {
     label: 'Keep',
     value: 'both',
@@ -41,9 +43,10 @@ export const WithDescriptions: Story = {
   },
 }
 
-export const Disabled: Story = { args: { disabled: true } }
+export const Disabled: Story = { args: { disabled: true }, parameters: { minHeight: 0 } }
 
 export const LongList: Story = {
+  parameters: { minHeight: 400 },
   args: {
     label: 'Zone',
     value: 'zone-12',
@@ -52,8 +55,9 @@ export const LongList: Story = {
 }
 
 export const OneAfterAnother: Story = {
+  parameters: { minHeight: 400 },
   render: (args) => (
-    <div style={{ display: 'grid', gap: 16 }}>
+    <div style={{ display: 'grid', gap: 16, alignContent: 'start' }}>
       <PickableSelect {...args} />
       <PickableSelect label="Backup region" options={regions} value="eu-west" />
     </div>
