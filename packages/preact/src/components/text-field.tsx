@@ -2,13 +2,13 @@ import type { ComponentChild, InputHTMLAttributes } from 'preact'
 import { css } from 'goober'
 import { color } from '../color.ts'
 
-const fieldClass = css`
+export const fieldClass = css`
   display: flex;
   flex-direction: column;
   gap: 6px;
 `
 
-const labelClass = css`
+export const labelClass = css`
   font-size: 13px;
   font-weight: 600;
   color: ${color.textSecondary};
