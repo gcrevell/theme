@@ -15,3 +15,4 @@ export { Pill, pillTones, type PillProps, type PillTone } from './components/pil
 export { Tabs, type TabsProps } from './components/tabs.tsx'
 export { TextField, type TextFieldProps } from './components/text-field.tsx'
 export { Switch, type SwitchProps } from './components/switch.tsx'
+export { Select, type SelectOption, type SelectProps } from './components/select.tsx'

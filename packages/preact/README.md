@@ -56,6 +56,8 @@ Opening the picker focuses the pressed option, and the arrow keys move between t
 
 `Switch` is a checkbox drawn as an iOS switch, for a setting that applies at once. It takes `label`, drawn on its left, and any `<input>` prop such as `checked`, `disabled` and `onChange`. Without a `label`, give it an `aria-label` or `aria-labelledby`.
 
+`Select` is a button that opens a list of choices and picks one. It takes a `label` drawn above it, or an `aria-labelledby` instead when the page names it elsewhere, `options` (each a `value`, a `label` and an optional `description` shown under it), `value`, `onChange(value)` and `disabled`.
+
 ## Change a color
 
 `tokens.css` defines every color as a custom property, such as `--accent-primary`, inside `@layer satellite-nebula`. Your own unlayered CSS beats any layered rule, so a `:root` of yours wins wherever it loads:
