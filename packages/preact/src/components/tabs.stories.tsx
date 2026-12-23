@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/preact-vite'
-import { TabLinks } from './tab-links.tsx'
+import { Tabs } from './tabs.tsx'
 
 const meta = {
-  title: 'Components/TabLinks',
-  component: TabLinks,
+  title: 'Components/Tabs',
+  component: Tabs,
   args: {
     label: 'Settings',
     links: [
@@ -18,7 +18,7 @@ const meta = {
     links: { description: 'The tabs, each with an `href` and a `name`' },
     current: { control: 'text', description: 'The `href` of the open page, marked with `aria-current="page"`' },
   },
-} satisfies Meta<typeof TabLinks>
+} satisfies Meta<typeof Tabs>
 
 export default meta
 type Story = StoryObj<typeof meta>

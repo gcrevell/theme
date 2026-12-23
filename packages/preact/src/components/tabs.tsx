@@ -43,19 +43,19 @@ const baseClass = css`
   }
 `
 
-export type TabLinksProps = Omit<HTMLAttributes<HTMLElement>, 'children' | 'role'> & {
+export type TabsProps = Omit<HTMLAttributes<HTMLElement>, 'children' | 'role'> & {
   label: string
   links: { href: string; name: string }[]
   current?: string
 }
 
-export function TabLinks({ label, links, current, class: customClass, className, ...props }: TabLinksProps): ComponentChild {
+export function Tabs({ label, links, current, class: customClass, className, ...props }: TabsProps): ComponentChild {
   return (
-    <nav {...props} aria-label={label} class={joinClasses('tab-links', baseClass, customClass, className)}>
+    <nav {...props} aria-label={label} class={joinClasses('tabs', baseClass, customClass, className)}>
       {links.map(({ href, name }) => (
         <a key={href} href={href} aria-current={href === current ? 'page' : undefined}>{name}</a>
       ))}
     </nav>
   )
 }
-TabLinks.displayName = 'TabLinks'
+Tabs.displayName = 'Tabs'
