@@ -1,10 +1,13 @@
-import type { ComponentChild } from 'preact'
-import { useId, useRef, useState } from 'preact/hooks'
-import { css } from 'goober'
+import type { ComponentChild, TargetedFocusEvent, TargetedKeyboardEvent } from 'preact'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks'
+import { css, keyframes } from 'goober'
 import { Check, ChevronDown } from 'lucide-preact'
 import { color } from '../color.ts'
 import { joinClasses } from './panel.tsx'
 import { fieldClass, labelClass } from './text-field.tsx'
+
+const listIn = keyframes`from { opacity: 0; transform: translateY(-4px) scale(0.97); }`
+const listOut = keyframes`to { opacity: 0; transform: translateY(-4px) scale(0.97); }`
 
 const selectClass = css`position: relative;`
 
@@ -62,7 +65,12 @@ const listClass = css`
   background: ${color.surfacePanel};
   color: ${color.textPrimary};
   font-size: 15px;
+  transform-origin: top center;
   &[hidden] { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    &:not([hidden]) { animation: ${listIn} 160ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+    &[data-closing] { animation: ${listOut} 120ms ease-in forwards; }
+  }
 `
 
 const optionClass = css`
@@ -78,6 +86,7 @@ const optionClass = css`
   & > svg { flex: none; width: 20px; height: 20px; margin-left: auto; color: ${color.accentPrimary}; visibility: hidden; }
   &[aria-selected="true"] { font-weight: 600; }
   &[aria-selected="true"] > svg { visibility: visible; }
+  &:focus-visible { outline: none; background: ${color.surfaceRaised}; }
   @media (hover: hover) {
     &:hover { background: ${color.surfaceRaised}; }
   }
@@ -97,14 +106,22 @@ export type SelectProps = ({ label: string; 'aria-labelledby'?: never } | { labe
 }
 
 export function Select({ label, 'aria-labelledby': labelledBy, options, value, onChange, disabled = false }: SelectProps): ComponentChild {
-  const [open, setOpen] = useState(false)
+  const [state, setState] = useState<'closed' | 'open' | 'closing'>('closed')
+  const open = state === 'open'
+  const closing = state === 'closing'
   const id = useId()
+  const root = useRef<HTMLDivElement>(null)
   const button = useRef<HTMLButtonElement>(null)
+  const list = useRef<HTMLUListElement>(null)
   const names = labelledBy ?? `${id}-label`
 
   function show(next: boolean, { returnFocus = false } = {}) {
-    setOpen(next)
+    setState((was) => (next ? 'open' : was === 'open' ? 'closing' : was))
     if (!next && returnFocus) button.current?.focus()
+  }
+
+  function finishClosing() {
+    setState((was) => (was === 'closing' ? 'closed' : was))
   }
 
   function pick(option: SelectOption) {
@@ -112,16 +129,61 @@ export function Select({ label, 'aria-labelledby': labelledBy, options, value, o
     onChange?.(option.value)
   }
 
+  function focusChosen() {
+    const chosen = list.current?.querySelector('[aria-selected="true"]') ?? list.current?.firstElementChild
+    if (chosen instanceof HTMLElement) chosen.focus()
+  }
+
+  function handleKey(event: TargetedKeyboardEvent<HTMLDivElement>) {
+    const items = [...list.current!.children] as HTMLElement[]
+    const index = items.indexOf(event.target as HTMLElement)
+    const arrow = event.key === 'ArrowDown' || event.key === 'ArrowUp'
+    const next = ({ ArrowDown: index + 1, ArrowUp: index - 1, Home: 0, End: items.length - 1 } as Record<string, number | undefined>)[event.key]
+    if (event.key === 'Tab') return show(false)
+    if (event.key === 'Escape' && open) show(false, { returnFocus: true })
+    else if (index === -1 && arrow && open) focusChosen()
+    else if (index === -1 && arrow) show(true)
+    else if (index !== -1 && next !== undefined) items[(next + items.length) % items.length].focus()
+    else if (index !== -1 && (event.key === 'Enter' || event.key === ' ')) pick(options[index])
+    else return
+    event.preventDefault()
+  }
+
+  function closeOnFocusOutside(event: TargetedFocusEvent<HTMLDivElement>) {
+    if (event.relatedTarget !== null && !event.currentTarget.contains(event.relatedTarget as Node)) show(false)
+  }
+
+  useLayoutEffect(() => {
+    if (open) focusChosen()
+  }, [open])
+
+  useLayoutEffect(() => {
+    if (closing && !list.current?.getAnimations?.().length) finishClosing()
+  }, [closing])
+
+  useEffect(() => {
+    if (disabled) show(false)
+  }, [disabled])
+
+  useLayoutEffect(() => {
+    if (!open) return
+    function closeOnPointerOutside(event: PointerEvent) {
+      if (!root.current?.contains(event.target as Node)) show(false)
+    }
+    document.addEventListener('pointerdown', closeOnPointerOutside)
+    return () => document.removeEventListener('pointerdown', closeOnPointerOutside)
+  }, [open])
+
   return (
-    <div class={joinClasses('select', fieldClass, selectClass)}>
+    <div class={joinClasses('select', fieldClass, selectClass)} onKeyDown={handleKey} onFocusOut={closeOnFocusOutside} ref={root}>
       {label !== undefined && <label class={joinClasses('field-label', labelClass)} id={`${id}-label`} for={id}>{label}</label>}
       <button class={buttonClass} id={id} type="button" aria-haspopup="listbox" aria-expanded={open} aria-controls={`${id}-list`} aria-labelledby={`${names} ${id}-value`} disabled={disabled} onClick={() => show(!open)} ref={button}>
         <span id={`${id}-value`}>{options.find((option) => option.value === value)?.label}</span>
         <ChevronDown aria-hidden="true" />
       </button>
-      <ul class={listClass} id={`${id}-list`} role="listbox" aria-labelledby={names} tabIndex={-1} hidden={!open}>
+      <ul class={listClass} id={`${id}-list`} role="listbox" aria-labelledby={names} tabIndex={-1} hidden={state === 'closed'} data-closing={closing || undefined} inert={closing} onAnimationEnd={(event) => { if (event.target === event.currentTarget) finishClosing() }} onAnimationCancel={() => { if (!list.current?.getAnimations?.().length) finishClosing() }} ref={list}>
         {options.map((option, index) => (
-          <li key={option.value} class={optionClass} role="option" aria-selected={option.value === value} aria-labelledby={`${id}-${index}`} aria-describedby={option.description === undefined ? undefined : `${id}-${index}-description`} onClick={() => pick(option)}>
+          <li key={option.value} class={optionClass} role="option" tabIndex={-1} aria-selected={option.value === value} aria-labelledby={`${id}-${index}`} aria-describedby={option.description === undefined ? undefined : `${id}-${index}-description`} onClick={() => pick(option)}>
             <span><span id={`${id}-${index}`}>{option.label}</span>{option.description !== undefined && <small id={`${id}-${index}-description`}>{option.description}</small>}</span>
             <Check aria-hidden="true" />
           </li>
